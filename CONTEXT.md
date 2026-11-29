@@ -51,7 +51,7 @@ The most list-price dollars a **Hillclimb** may use on Claude sessions before it
 _Avoid_: budget, cost cap, usage limit (that is the plan's weekly limit)
 
 **Spec**:
-The body an **Issue** carries once its status is `ready-for-agent` or `ready-for-human` — problem, solution, **Hand checks**, user stories, implementation and testing decisions, and any **Stop rules** — replacing whatever the Issue said before. Its problem, solution, Hand checks, and user stories are written for the **Product reader**; the rest is written for a developer new to the repo. The input to `/implement`, held to the **Planning principles** so one run can build it with no one to ask. Written only when there is a change to implement; its Issue is blocked by another Issue when that one must land first. Work we will not do is not a Spec.
+The body an **Issue** carries once its status is `ready-for-agent` or `ready-for-human` — problem, solution, **Verification steps**, user stories, implementation and testing decisions, and any **Stop rules** — replacing whatever the Issue said before. Its problem, solution, Verification steps, and user stories are written for the **Product reader**; the rest is written for a developer new to the repo. The input to `/implement`, held to the **Planning principles** so one run can build it with no one to ask. Written only when there is a change to implement; its Issue is blocked by another Issue when that one must land first. Work we will not do is not a Spec.
 _Avoid_: PRD, plan, design doc
 
 **ADR**:
@@ -66,9 +66,9 @@ _Avoid_: ADR history, supersession chain, lineage
 Merging the ADRs that record one decision at different times into a single ADR that states the decision as it stands, keeping the number of the newest.
 _Avoid_: squash, consolidate, supersede
 
-**Hand check**:
-One check in a **Spec**'s How to Check It section: what a person does on the running product, and what they should see, written so a QA tester can follow it by hand. The **Verifier** runs every Hand check too, in each **Iteration** of an implement run. A Spec where nothing changes for a person has none, and says so.
-_Avoid_: acceptance check, acceptance criterion, test case, manual test, QA script
+**Verification step**:
+One check in a **Spec**'s How to Verify It section: what someone does on the running product, and what they should then see, written so a QA tester could follow it. The **Verifier** runs every Verification step in each **Iteration** of an implement run. A Spec where nothing changes for a person has none, and says so. Always written in full, never shortened to "step", so it stays apart from an **Implementation step**.
+_Avoid_: Hand check, acceptance check, acceptance criterion, test case, manual test, QA script
 
 **Stop rule**:
 One line in a **Spec**'s Stop Rules section naming a number the finished change must stay within for the Spec's own premise to hold: what is counted, over what scope, the threshold, and the figure measured before the Spec was written. A count that falls outside it says the Spec described the code wrongly, so no **Iteration** can fix it. The **Verifier** checks every Stop rule in each Verify, and a broken one halts the run at once, leaving no **Halt record**. A Spec carries Stop Rules only when the session that settled it chose one; a Spec with none leaves the section out.
@@ -141,7 +141,7 @@ The standard every piece of text a skill puts in front of a person is held to, s
 _Avoid_: plain language, style guide, house style, readability
 
 **Product reader**:
-Someone who knows the product but not its code — a QA tester, a product owner. The reader of the part of a **Tracker** document that says what is wrong and what changes: a **Spec**'s problem, solution, **Hand checks**, and user stories, a `needs-` **Issue**'s motivation and goal, a **Map**'s Destination. That part names only what this reader sees on the product, in words `CONTEXT.md` defines; the rest of the document keeps the developer reader of the **Writing bar**.
+Someone who knows the product but not its code — a QA tester, a product owner. The reader of the part of a **Tracker** document that says what is wrong and what changes: a **Spec**'s problem, solution, **Verification steps**, and user stories, a `needs-` **Issue**'s motivation and goal, a **Map**'s Destination. That part names only what this reader sees on the product, in words `CONTEXT.md` defines; the rest of the document keeps the developer reader of the **Writing bar**.
 _Avoid_: QA reader, business reader, non-technical reader, end user
 
 **Definition site**:
@@ -244,19 +244,19 @@ _Avoid_: refactor finding, architecture fix, rearchitecture
 ### Execution
 
 **Planner**:
-The sub-agent (`skills:planner`) that starts an implement run: it walks the code, slices the Spec into **Steps** by `skills/implement/STEPS.md`, commits the Step files, and returns a one-line-per-Step index. It writes no code.
+The sub-agent (`skills:planner`) that starts an implement run: it walks the code, slices the Spec into **Implementation steps** by `skills/implement/STEPS.md`, commits the Implementation step files, and returns a one-line-per-Implementation-step index. It writes no code.
 _Avoid_: slicer, architect
 
-**Step**:
-One slice of a Spec that a single fresh **Implementer** builds on an implement run's first **Iteration**, recorded as a file under `.agents/runs/<slug>/` with what to build, a **Footprint**, the **Coding standards** rules and **Design principles** that apply to it copied word for word, acceptance criteria, and, once built, an Outcome. Steps run in number order, and each reads the Outcomes of the Steps before it. About half of Specs are one Step. Review and Verify judge all Steps together, never one alone.
-_Avoid_: task, ticket, phase, slice
+**Implementation step**:
+One slice of a Spec that a single fresh **Implementer** builds on an implement run's first **Iteration**, recorded as a file under `.agents/runs/<slug>/` with what to build, a **Footprint**, the **Coding standards** rules and **Design principles** that apply to it copied word for word, acceptance criteria, and, once built, an Outcome. Implementation steps run in number order, and each reads the Outcomes of the ones before it. About half of Specs are one Implementation step. Review and Verify judge all Implementation steps together, never one alone. Always written in full, never shortened to "step", so it stays apart from a **Verification step**.
+_Avoid_: Step, task, ticket, phase, slice
 
 **Footprint**:
-The **Planner**'s guess, in a **Step** file, at where that Step's work lands: the files, the symbols in them, and the projects that must stay green. The **Implementer** starts from it, and where the code disagrees, the code wins and the drift goes in the Step's Outcome.
+The **Planner**'s guess, in an **Implementation step** file, at where that Implementation step's work lands: the files, the symbols in them, and the projects that must stay green. The **Implementer** starts from it, and where the code disagrees, the code wins and the drift goes in the Implementation step's Outcome.
 _Avoid_: scope, file list
 
 **Iteration**:
-One pass of an implement run's loop over the whole Spec: Implement, then Review, then Verify. A **Hard violation** from Review ends the Iteration before Verify; a Verify finding, or a refused landing commit at the land, ends it after; a **Judgement call** ends nothing. The next Iteration starts at Implement with those findings and any Judgement calls so far. The first Iteration's Implement builds the **Steps** in order; a later one's fixes the findings. The first Iteration's Review reads the whole change; a later one's reads only that Iteration's fix. A run lands when one Iteration passes both, and halts when its third does not. A resume counts from the first Iteration again, with three to spend. A **fixing Iteration** starts from findings: every Iteration after the first, and the first of a resume from a **Halt record**. Its Implement fixes them, and its Review reads only the fix. Any other is a **building Iteration**.
+One pass of an implement run's loop over the whole Spec: Implement, then Review, then Verify. A **Hard violation** from Review ends the Iteration before Verify; a Verify finding, or a refused landing commit at the land, ends it after; a **Judgement call** ends nothing. The next Iteration starts at Implement with those findings and any Judgement calls so far. The first Iteration's Implement builds the **Implementation steps** in order; a later one's fixes the findings. The first Iteration's Review reads the whole change; a later one's reads only that Iteration's fix. A run lands when one Iteration passes both, and halts when its third does not. A resume counts from the first Iteration again, with three to spend. A **fixing Iteration** starts from findings: every Iteration after the first, and the first of a resume from a **Halt record**. Its Implement fixes them, and its Review reads only the fix. Any other is a **building Iteration**.
 _Avoid_: round (a grilling term), cycle, attempt (a Hillclimb term)
 
 **Halt record**:
@@ -264,11 +264,11 @@ The file an implement run commits to its run folder when it halts with findings:
 _Avoid_: halt report, halt file, resume state, checkpoint
 
 **Implementer**:
-The sub-agent (`skills:implementer`) that does the Implement part of an **Iteration**, under `/implement`. On the first Iteration a fresh one builds each **Step**, appends its Outcome to the Step file, and marks it done; on each later Iteration one fresh Implementer fixes every Verify finding it was handed, and fixes or declines each **Hard violation** and **Judgement call**, with a reason for each decline. It builds what it touched, runs the tests closest to its change, commits, and returns a fixed four-line report.
+The sub-agent (`skills:implementer`) that does the Implement part of an **Iteration**, under `/implement`. On the first Iteration a fresh one builds each **Implementation step**, appends its Outcome to the Implementation step file, and marks it done; on each later Iteration one fresh Implementer fixes every Verify finding it was handed, and fixes or declines each **Hard violation** and **Judgement call**, with a reason for each decline. It builds what it touched, runs the tests closest to its change, commits, and returns a fixed four-line report.
 _Avoid_: Step agent, coder, worker
 
 **Verifier**:
-The sub-agent (`skills:verifier`) that does the Verify part of an **Iteration**: it reads the Spec against the diff, builds and runs the whole test suite, and runs the Spec's **Hand checks**, driving the app through the **Verify skill** when the change alters a running surface. It changes no code, and corrects the Verify skill only where the skill steered it wrong. It reports `passed`, the findings that send the run back to Implement, or a broken **Stop rule**, which halts the run. The land dispatches a fresh one when a rebase brought in code the last one did not check; that one still builds and runs the whole suite, but runs only the Hand checks whose journey reads a path the rebase brought in.
+The sub-agent (`skills:verifier`) that does the Verify part of an **Iteration**: it reads the Spec against the diff, builds and runs the whole test suite, and runs the Spec's **Verification steps**, driving the app through the **Verify skill** when the change alters a running surface. It changes no code, and corrects the Verify skill only where the skill steered it wrong. It reports `passed`, the findings that send the run back to Implement, or a broken **Stop rule**, which halts the run. The land dispatches a fresh one when a rebase brought in code the last one did not check; that one still builds and runs the whole suite, but runs only the Verification steps whose journey reads a path the rebase brought in.
 _Avoid_: Checker, Prover, tester, QA agent
 
 **Climber**:
@@ -292,7 +292,7 @@ A `/code-review` the user asks for again, in the same conversation, on a branch 
 _Avoid_: second pass, follow-up review, round (a grilling term)
 
 **Design principles**:
-The fixed set of judgement calls in `skills/code-review/PRINCIPLES.md` — boundary discipline, type system discipline, idempotent operations, and the rest — that the Standards axis of `/code-review` applies on top of a repo's **Coding standards**, even when a repo documents nothing. A documented repo standard always wins over a principle. The **Planner** copies the ones that bear on a **Step** into its Step file, and the **Reviewer** judges by all of them.
+The fixed set of judgement calls in `skills/code-review/PRINCIPLES.md` — boundary discipline, type system discipline, idempotent operations, and the rest — that the Standards axis of `/code-review` applies on top of a repo's **Coding standards**, even when a repo documents nothing. A documented repo standard always wins over a principle. The **Planner** copies the ones that bear on an **Implementation step** into its Implementation step file, and the **Reviewer** judges by all of them.
 _Avoid_: smell baseline, best practices
 
 **Hard violation**:
@@ -315,7 +315,7 @@ The branch the session was on when `/implement` started, read again on a resume.
 _Avoid_: master, main, default branch, trunk
 
 **Landing commit**:
-The one commit an implement run leaves on the **Base branch** when it lands: the whole run's change, named after what it does, carrying the Issue's closing reference. It replaces every commit the run made along the way — the Spec copy, the plan, each **Step**'s, and each Iteration's — so none of those stays on the Base branch, and it holds no run folder.
+The one commit an implement run leaves on the **Base branch** when it lands: the whole run's change, named after what it does, carrying the Issue's closing reference. It replaces every commit the run made along the way — the Spec copy, the plan, each **Implementation step**'s, and each Iteration's — so none of those stays on the Base branch, and it holds no run folder.
 _Avoid_: squash commit, land commit, cleanup commit, merge commit
 
 **Green**:
@@ -323,7 +323,7 @@ Zero failures in the **Verifier**'s run of the whole test suite, measured agains
 _Avoid_: passing, all tests pass, mostly green
 
 **Deviation**:
-Anything an **Implementer** or **Verifier** reports that the Driving session carries forward without acting on: a contradiction with the Spec, a change a later **Step** must know about, a failure left red because the Base branch already fails it, a flaky test, a Hand check skipped for what it needs, a missing **Verify skill** among them, or a Verify skill corrected.
+Anything an **Implementer** or **Verifier** reports that the Driving session carries forward without acting on: a contradiction with the Spec, a change a later **Implementation step** must know about, a failure left red because the Base branch already fails it, a flaky test, a Verification step skipped for what it needs, a missing **Verify skill** among them, or a Verify skill corrected.
 
 **Spec-bound dispatch**:
 A sub-agent whose assignment is a document decided before it was dispatched — a Spec, a research question, an **Attempt**'s idea. Its agent file pins a cheaper model and a fixed effort, which a repo's **Models ref** may override, because the scope of the work was already settled: the **Planner**, the **Implementer**, and the **Verifier** run on Sonnet. Its opposite carries design or review judgement: the **Reviewer** is pinned to the model and effort that judgement needs, while a **Fixer** or a fan-out agent runs at the Driving session's own settings.

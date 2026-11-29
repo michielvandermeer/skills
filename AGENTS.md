@@ -14,13 +14,15 @@ This repo *is* the skills. Every change is prose in a `SKILL.md` or a supporting
 
 ## Changing this repo
 
-A confirmed `/grill-with-docs` Read-back that names a change is edited in this checkout: glossary, ADR, and the skill edit in one commit, which also closes the Issue the session started from as done. Its Changelog entry follows in a `changelog:` commit of its own: under `# Changelog` in `CHANGELOG.md`, newest first, a `## yyyy-mm-dd: <title>` heading of at most six words, then one paragraph of at most three sentences a user of the skills reads once — what changed for them, and what went wrong before. A change only an agent or a maintainer of this repo notices — a Grilling profile, a `/retro` edit — gets no entry. A `/triage` problem whose ending would be Spec is edited the same way. Outside that exception, `/to-spec` and `/implement` stay unused. Then point the installed plugin at that commit: push `master`, then run `claude plugin marketplace update mvdmio` and `claude plugin update skills@mvdmio` (on Grok, `grok plugin update`). Both hosts install from origin, so an unpushed commit never reaches them. A Read-back that names no change writes no Spec, and keeps glossary entries already written.
+A change here goes grill, Spec, `/implement`, as in any consuming repo. A confirmed `/grill-with-docs` Read-back that names a change commits and pushes its glossary and ADR edits to `master`, `/to-spec` writes the Spec labelled `ready-for-agent`, and `/implement` builds it in its own branch and worktree and lands it on `master`. A Read-back that names no change writes no Spec, and keeps glossary entries already written.
 
-A session the grill-queue runs unattended from a `needs-grilling` Issue is the exception: it edits no skill. Glossary and ADR changes still commit and push to `master`, then `/to-spec` rewrites the Issue as a Spec labelled `ready-for-agent`, and Implementer makes the skill edit with `/implement`.
+**Changelog**: when a user of the skills could notice the change, the session driving `/implement` writes its entry once, after Review and before landing, from the Spec, the Implementation step Outcomes, and the run's diff. Implementers leave `CHANGELOG.md` alone. Under `# Changelog`, newest first: a `## yyyy-mm-dd: <title>` heading of at most six words, then one paragraph of at most three sentences a user of the skills reads once — what changed for them, and what went wrong before. A change only an agent or a maintainer of this repo notices — a Grilling profile, a `/retro` edit — gets none.
+
+Once the run has landed and pushed `master`, point the installed plugin at it: `claude plugin marketplace update mvdmio`, then `claude plugin update skills@mvdmio` (on Grok, `grok plugin update`). Both hosts install from origin, so an unpushed commit never reaches them.
 
 ## Editing agent documents
 
-Match `skills/writing-for-agents/SKILL.md` on every skill file, `AGENTS.md`, or `CLAUDE.md` you edit. Before the commit, run `/writing-for-agents` on them as a review pass over the diff and fix what it finds.
+Match `skills/writing-for-agents/SKILL.md` on every skill file, `AGENTS.md`, or `CLAUDE.md` you edit. Outside an `/implement` run, before the commit, run `/writing-for-agents` on them as a review pass over the diff and fix what it finds. Inside one, the Reviewer judges by it through `.agents/refs/coding-standards.md`.
 
 Human-facing skill output runs at `skills/technical-writing/SKILL.md` — see [ADR-0009](docs/adr/0009-skill-output-follows-technical-writing.md).
 
