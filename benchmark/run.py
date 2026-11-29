@@ -212,7 +212,7 @@ def kill_tree(proc):
 
 def guard_env(run_dir):
     """The environment every benchmark session runs in: the guards of guards.py and no wait ceiling on background agents."""
-    # print mode stops a session 10 minutes after its last turn while a Step agent still runs in the background; 0 waits for it
+    # print mode stops a session 10 minutes after its last turn while an Implementer still runs in the background; 0 waits for it
     (run_dir / "bench.log").touch()
     return {**os.environ, **guards.install(run_dir / "guards", run_dir / "bench.log"), "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0"}
 

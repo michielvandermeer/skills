@@ -1,6 +1,6 @@
 # Planning principles
 
-These principles describe what a Spec must give `/implement`. A Planner slices the Spec into Steps, an Implementer builds each Step in its own session, with no person to ask, and a Verifier then checks the whole change. Whatever the Spec leaves open, they fill with a guess. `/grilling` recommends options by these principles, `/to-spec` writes the Spec to meet them, and the Validator checks the draft against them. Each one says when it applies. Name the principle when you cite it, as in "misses Explain the number: ...".
+These principles describe what a Spec must give `/implement`. A Planner slices the Spec into Implementation steps, an Implementer builds each Implementation step in its own session, with no person to ask, and a Verifier then checks the whole change. Whatever the Spec leaves open, they fill with a guess. `/grilling` recommends options by these principles, `/to-spec` writes the Spec to meet them, and the Validator checks the draft against them. Each one says when it applies. Name the principle when you cite it, as in "misses Explain the number: ...".
 
 ## Leave the implementer nothing to ask
 
@@ -15,7 +15,7 @@ Every choice that changes what a person meets is made in the Spec. The run has n
 
 ## Fit one run
 
-The Planner slices a large Spec into Steps that each fit one session, but the run still reviews, verifies, and lands the whole Spec as one change, and its findings all go back to a single Implementer. The Spec has to be one change.
+The Planner slices a large Spec into Implementation steps that each fit one session, but the run still reviews, verifies, and lands the whole Spec as one change, and its findings all go back to a single Implementer. The Spec has to be one change.
 
 **In a Spec:**
 - A Solution made of several features, each of which could ship alone.
@@ -53,16 +53,16 @@ The Spec names the check that fails today and passes once the change lands. Work
 - A reproduction that `/triage` recorded but the Spec leaves out.
 - A Spec in a split that can't land green alone, or that comes before a Spec it needs.
 
-**Fix:** turn the reproduction into the first test, the one that fails on today's code, and add the Hand check that shows the fix working. Order the Specs of a split so prerequisites come first, and link each Spec as blocked by the ones it waits on.
+**Fix:** turn the reproduction into the first test, the one that fails on today's code, and add the Verification step that shows the fix working. Order the Specs of a split so prerequisites come first, and link each Spec as blocked by the ones it waits on.
 
 ## Check from outside
 
 At least one check confirms the result against something the change did not produce: real data, a known-good reference, a second view of what was stored, or the path a person takes. A check that only reads back what the change wrote passes whether or not the change is right.
 
 **In a Spec:**
-- Testing Decisions and Hand checks that only confirm the change against itself: a test whose expected value comes from the new code, or a Hand check that reads a saved value back on the screen that saved it.
+- Testing Decisions and Verification steps that only confirm the change against itself: a test whose expected value comes from the new code, or a Verification step that reads a saved value back on the screen that saved it.
 
-**Fix:** add one check whose answer comes from outside the change. A Hand check reopens the saved record from a second view, a test compares against a worked example or a known-good source, a migration is checked against a count taken before it ran.
+**Fix:** add one check whose answer comes from outside the change. A Verification step reopens the saved record from a second view, a test compares against a worked example or a known-good source, a migration is checked against a count taken before it ran.
 
 ## Explain the number
 
@@ -70,11 +70,11 @@ A number a Spec promises or relies on is measured before anyone trusts it: a spe
 
 **In a Spec:**
 - A target such as "twice as fast", "under 200 ms", or "half the memory", with no baseline measured on today's code.
-- A Hand check that reads a number off a single run.
+- A Verification step that reads a number off a single run.
 - A number taken from a report without anyone measuring it.
 - A count the Spec relies on that only the finished change can confirm, such as how many tests or call sites the change will touch, with no Stop rule.
 
-**Fix:** add a Stop rule with the measured figure for a count only the finished change can confirm. Measure the baseline before the Spec, and record the run count and the spread. Name what limits the number, such as a lock, the disk, or one code path, using a profile. Rule out what else the number could be measuring: errors, cached or skipped work, code that never ran, noise. The Hand check measures the result the same way the baseline was measured.
+**Fix:** add a Stop rule with the measured figure for a count only the finished change can confirm. Measure the baseline before the Spec, and record the run count and the spread. Name what limits the number, such as a lock, the disk, or one code path, using a profile. Rule out what else the number could be measuring: errors, cached or skipped work, code that never ran, noise. The Verification step measures the result the same way the baseline was measured.
 
 ## Attack the premise
 

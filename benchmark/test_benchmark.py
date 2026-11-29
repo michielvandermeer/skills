@@ -782,11 +782,11 @@ class RecountStartupTests(unittest.TestCase):
 
 
 class RecountCompactionCountsTests(unittest.TestCase):
-    """Hand-counted from fixtures/recount-compaction-counts/. Runs: proj-a/s-one (every role), proj-b/s-two (one Step,
+    """Hand-counted from fixtures/recount-compaction-counts/. Runs: proj-a/s-one (every role), proj-b/s-two (one Implementation step,
     300k context, first record 2026-11-05 15:00Z) and proj-b/s-early (a Planner, first record 2026-10-20). s-typed-only
     has only a typed /implement prompt and s-explorer-only only an explorer, so neither is a run.
     s-one costs, in millionths of a dollar (sonnet 2/10/0.10/2.50/4, opus 4/20/0.20/5/8, haiku 0.10/0.50/0.01/0.125/0.20): main 7000;
-    Planner 2400; builder (Step 2 of 5) 5220 (one turn over two records, its largest output 20; the <synthetic> record
+    Planner 2400; builder (Implementation step 2 of 5) 5220 (one turn over two records, its largest output 20; the <synthetic> record
     skipped) + 15002 (150,001 context); fixer (Iteration 2 of 3) 165000 (150,000 context: 100000 read + 30000 + 20000
     written) + 2510 (1000 written with no breakdown); a prompt with no number 10500 (one turn over two requestId
     records, haiku); Reviewer 6000; Verifier 4000; explorer 2000 (two uuid-only turns). Implementers 198232, total 219632.
@@ -807,6 +807,18 @@ class RecountCompactionCountsTests(unittest.TestCase):
             "b1": ("implementer", 2, 5, 1), "f1": ("implementer", None, None, 2), "n1": ("implementer", None, None, None),
             "r1": ("reviewer", None, None, 1), "v1": ("verifier", None, None, 2)})  # "Iteration 2/3" counts too
         self.assertEqual({id: a["model"] for id, a in agents.items()}["n1"], "claude-haiku-4-5")
+
+    def test_the_old_and_the_new_prompt_form_number_a_builder_alike(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subagents = Path(tmp) / "proj" / "s" / "subagents"
+            subagents.mkdir(parents=True)
+            (Path(tmp) / "proj" / "s.jsonl").write_text("", encoding="utf-8")
+            for id, prompt in (("old", "Step 2 of 5."), ("new", "Implementation step 2 of 5.")):
+                record = {"type": "user", "timestamp": "2026-11-02T10:00:00.000Z", "message": {"role": "user", "content": prompt}}
+                (subagents / f"agent-{id}.meta.json").write_text('{"agentType": "skills:implementer"}', encoding="utf-8")
+                (subagents / f"agent-{id}.jsonl").write_text(json.dumps(record), encoding="utf-8")
+            [run] = compaction_logs.read_runs(tmp, float("inf"))
+        self.assertEqual({a["id"]: (a["step"], a["steps"]) for a in run["agents"]}, {"old": (2, 5), "new": (2, 5)})
 
     def test_a_run_has_the_largest_steps_and_iteration(self):
         run = self.runs()[("proj-a", "s-one")]
@@ -846,15 +858,15 @@ class RecountCompactionCountsTests(unittest.TestCase):
         self.assertEqual({name: rows[name] for name in (
             "runs", "Implementers", "Implementer cost", "total cost", "Implementer peak context p90", "Implementer peak context p99",
             "Implementer peak context max", "Implementers past 150k", "Implementers past 200k", "cost of turns above 150k",
-            "cost of turns above 200k", "runs of 3 or more Steps reaching Iteration 2", "runs of 3 or more Steps reaching Iteration 3",
-            "Steps 0 (no builder) runs", "Steps 1 runs", "Steps 1 median run cost", "Steps 5 to 7 runs", "Steps 5 to 7 mean run cost")}, {
+            "cost of turns above 200k", "runs of 3 or more Implementation steps reaching Iteration 2", "runs of 3 or more Implementation steps reaching Iteration 3",
+            "Implementation steps 0 (no builder) runs", "Implementation steps 1 runs", "Implementation steps 1 median run cost", "Implementation steps 5 to 7 runs", "Implementation steps 5 to 7 mean run cost")}, {
             "runs": "2", "Implementers": "4", "Implementer cost": "$0.23", "total cost": "$0.25",
             "Implementer peak context p90": "255000", "Implementer peak context p99": "295500", "Implementer peak context max": "300000",
             "Implementers past 150k": "2/4 (50.0%)", "Implementers past 200k": "1/4 (25.0%)",
             "cost of turns above 150k": "$0.05 (20% of Implementer cost)", "cost of turns above 200k": "$0.03 (13% of Implementer cost)",
-            "runs of 3 or more Steps reaching Iteration 2": "1/1 (100.0%)", "runs of 3 or more Steps reaching Iteration 3": "0/1 (0.0%)",
-            "Steps 0 (no builder) runs": "0", "Steps 1 runs": "1", "Steps 1 median run cost": "$0.03",
-            "Steps 5 to 7 runs": "1", "Steps 5 to 7 mean run cost": "$0.22"})
+            "runs of 3 or more Implementation steps reaching Iteration 2": "1/1 (100.0%)", "runs of 3 or more Implementation steps reaching Iteration 3": "0/1 (0.0%)",
+            "Implementation steps 0 (no builder) runs": "0", "Implementation steps 1 runs": "1", "Implementation steps 1 median run cost": "$0.03",
+            "Implementation steps 5 to 7 runs": "1", "Implementation steps 5 to 7 mean run cost": "$0.22"})
 
     def test_baseline_selects_by_file_mtime_and_first_record(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -883,11 +895,11 @@ class RecountCompactionCountsTests(unittest.TestCase):
 class RecountCompactionWindowsTests(unittest.TestCase):
     """Hand-counted from fixtures/recount-compaction-windows/proj-w, scan time 2026-11-10. aaaaaaaaaaaa is a plugin cache commit
     without 9356c58, bbbbbbbbbbbb one with it, cccccccccccc one git cannot resolve. Each session is one run with one Implementer
-    (context + output tokens, sonnet): s-before (2026-11-03, no SHA; 100000 + 100000, $1.01, Step 1 of 3), s-second (2026-11-06,
-    no SHA, after the cleanup; 200000 + 200000, $2.02, Step 1 of 1) are before; s-new (names bbbb; 300000 + 300000, $3.03,
-    Step 3 of 3 at Iteration 2; its 2026-12-01 turn is after the scan time) and s-nosha-late (2026-11-07 05:00Z, after the push,
-    no SHA; 200000 + 500000, $5.02, Step 1 of 5) are after; s-both (aaaa in the main log, bbbb in the Implementer's; 100000 + 400000,
-    $4.01, Step 1 of 1) is mixed. In no column: s-old (aaaa and cccc, after the baseline end), s-gap (no SHA, 2026-11-07 02:00Z,
+    (context + output tokens, sonnet): s-before (2026-11-03, no SHA; 100000 + 100000, $1.01, Implementation step 1 of 3), s-second (2026-11-06,
+    no SHA, after the cleanup; 200000 + 200000, $2.02, Implementation step 1 of 1) are before; s-new (names bbbb; 300000 + 300000, $3.03,
+    Implementation step 3 of 3 at Iteration 2; its 2026-12-01 turn is after the scan time) and s-nosha-late (2026-11-07 05:00Z, after the push,
+    no SHA; 200000 + 500000, $5.02, Implementation step 1 of 5) are after; s-both (aaaa in the main log, bbbb in the Implementer's; 100000 + 400000,
+    $4.01, Implementation step 1 of 1) is mixed. In no column: s-old (aaaa and cccc, after the baseline end), s-gap (no SHA, 2026-11-07 02:00Z,
     between the baseline end and the push) and s-future (bbbb, its first record after the scan time)."""
     FIXTURES = HERE / "fixtures" / "recount-compaction-windows"
     SCAN = metrics._time("2026-11-10T00:00:00Z")  # fixture-local; the module constant is only the CLI default
@@ -917,7 +929,7 @@ class RecountCompactionWindowsTests(unittest.TestCase):
         lines = recount_compaction.window_report(windows, unresolved, self.SCAN).splitlines()
         self.assertIn("all end at scan time 2026-11-10T00:00:00Z; unresolved SHAs 1", lines[0])
         self.assertEqual(lines[1].split(), ["measure", "before", "after", "mixed"])
-        table = {line[:50].strip(): [line[50 + 38 * i:88 + 38 * i].strip() for i in range(3)] for line in lines[2:]}
+        table = {line[:60].strip(): [line[60 + 38 * i:98 + 38 * i].strip() for i in range(3)] for line in lines[2:]}
         want = {"runs": ["2", "2", "1"], "Implementers": ["2", "2", "1"], "Implementer cost": ["$3.03", "$8.05", "$4.01"],
                 "total cost": ["$3.03", "$8.05", "$4.01"], "Implementer peak context p50": ["150000", "250000", "100000"],
                 "Implementer peak context max": ["200000", "300000", "100000"],
@@ -925,10 +937,10 @@ class RecountCompactionWindowsTests(unittest.TestCase):
                 "Implementers past 200k": ["0/2 (0.0%)", "1/2 (50.0%)", "0/1 (0.0%)"],
                 "cost of turns above 200k": ["$0.00 (0% of Implementer cost)", "$3.03 (38% of Implementer cost)",
                                             "$0.00 (0% of Implementer cost)"],
-                "runs of 3 or more Steps reaching Iteration 2": ["0/1 (0.0%)", "1/2 (50.0%)", "0/0"],
-                "Steps 0 (no builder) runs": ["0", "0", "0"], "Steps 0 (no builder) median run cost": ["-", "-", "-"],
-                "Steps 1 runs": ["1", "0", "1"], "Steps 3 to 4 runs": ["1", "1", "0"], "Steps 5 to 7 runs": ["0", "1", "0"],
-                "Steps 5 to 7 mean run cost": ["-", "$5.02", "-"]}
+                "runs of 3 or more Implementation steps reaching Iteration 2": ["0/1 (0.0%)", "1/2 (50.0%)", "0/0"],
+                "Implementation steps 0 (no builder) runs": ["0", "0", "0"], "Implementation steps 0 (no builder) median run cost": ["-", "-", "-"],
+                "Implementation steps 1 runs": ["1", "0", "1"], "Implementation steps 3 to 4 runs": ["1", "1", "0"], "Implementation steps 5 to 7 runs": ["0", "1", "0"],
+                "Implementation steps 5 to 7 mean run cost": ["-", "$5.02", "-"]}
         self.assertEqual({name: table[name] for name in want}, want)
 
     def test_the_second_baseline_keeps_runs_from_the_cleanup(self):
@@ -1046,12 +1058,12 @@ class RecountCompactionOutcomesTests(unittest.TestCase):
 
 class RecountCompactionCompactionsTests(unittest.TestCase):
     """Hand-counted from fixtures/recount-compaction-compactions/proj-c, scan time 2026-11-20, bbbbbbbbbbbb a cache commit with 9356c58.
-    s-after (run slug run-x, from a path in its logs) holds Implementers a (no compaction), b (Step 2, one compaction at 150,
-    next turn 40; the host restored 02-second.md and b Reads it before its Edit), c (Step 3, two: 170 then 50, the host
-    restored another Step's file; 160 then 46, it restored 03-third.md; it edits before it Reads the Step file), d (Step 4, 180
-    then 55, nothing restored, Reads the Step file and never edits), e (Step 5, 190, restored 05-fifth.md, no later turn, never
-    Reads again, reports blocked), f (Step 1, blocked, no compaction) and g (a fixer, 120 then 30, blocked); its main log holds a
-    compaction at 999999. s-noslug (no run slug, so its session id) holds h (Step 1, 100 then 20, no Step file, blocked).
+    s-after (run slug run-x, from a path in its logs) holds Implementers a (no compaction), b (Implementation step 2, one compaction at 150,
+    next turn 40; the host restored 02-second.md and b Reads it before its Edit), c (Implementation step 3, two: 170 then 50, the host
+    restored another Implementation step's file; 160 then 46, it restored 03-third.md; it edits before it Reads the Implementation step file), d (Implementation step 4, 180
+    then 55, nothing restored, Reads the Implementation step file and never edits), e (Implementation step 5, 190, restored 05-fifth.md, no later turn, never
+    Reads again, reports blocked), f (Implementation step 1, blocked, no compaction) and g (a fixer, 120 then 30, blocked); its main log holds a
+    compaction at 999999. s-noslug (no run slug, so its session id) holds h (Implementation step 1, 100 then 20, no Implementation step file, blocked).
     s-before holds an Implementer with a compaction at 777. After: 8 Implementers, 6 compacted (5 once, 1 twice), 7 compactions,
     6 by builders, 3 restored, 5 compacted builders, 2 reading again, 3 blocked."""
     FIXTURES = HERE / "fixtures" / "recount-compaction-compactions"
@@ -1084,20 +1096,20 @@ class RecountCompactionCompactionsTests(unittest.TestCase):
     def test_the_block_counts_compactions_contexts_shares_and_blocked(self):
         lines = recount_compaction.compaction_report(self.windows()["after"]).splitlines()
         self.assertEqual(lines[0], "compactions in the after window")
-        table = {line[:50].strip(): line[50:] for line in lines[1:8]}
+        table = {line[:63].strip(): line[63:] for line in lines[1:8]}
         self.assertEqual(table, {
             "compacted Implementers": "6/8 (75.0%)", "Implementers by compactions": "1: 5, 2: 1",
             "context at compaction min / median / max": "100 / 160 / 190",
             "context after compaction min / median / max": "20 / 43 / 55",
-            "builder compactions with the Step file restored": "3/6 (50.0%)",
-            "compacted builders reading the Step file again": "2/5 (40.0%)",
+            "builder compactions with the Implementation step file restored": "3/6 (50.0%)",
+            "compacted builders reading the Implementation step file again": "2/5 (40.0%)",
             "Implementers blocked after a compaction": "3"})
         self.assertEqual(lines[8:], ["  run-x e-last", "  run-x g-fixer", "  s-noslug h-lone"])
 
     def test_the_block_holds_no_log_text_and_an_empty_after_window_prints_dashes(self):
         self.assertNotIn("SECRET", recount_compaction.compaction_report(self.windows()["after"]))
         lines = recount_compaction.compaction_report([]).splitlines()
-        self.assertEqual([line[50:] for line in lines[1:]], ["0/0", "-", "-", "-", "0/0", "0/0", "0"])
+        self.assertEqual([line[63:] for line in lines[1:]], ["0/0", "-", "-", "-", "0/0", "0/0", "0"])
 
     def test_the_command_prints_the_block_for_the_after_window(self):
         out = subprocess.run([sys.executable, str(HERE / "recount_compaction.py"), str(self.FIXTURES)],
@@ -1178,8 +1190,8 @@ class RecountCompactionMeasureTests(unittest.TestCase):
 
     def test_the_comparison_splits_builders_at_165000_before_and_by_compaction_after(self):
         # 3 to 4: compaction before (20 + 30) / 2 = 25, after (18 + 22) / 2 = 20, change -5; control before (10 + 14) / 2 = 12,
-        # after (8 + 10) / 2 = 9, change -3; difference -5 - -3 = -2. The Steps 1 group has no control after and no compaction before.
-        # The fixer (no Step, cost 99) is no builder.
+        # after (8 + 10) / 2 = 9, change -3; difference -5 - -3 = -2. The Implementation steps 1 group has no control after and no compaction before.
+        # The fixer (no Implementation step, cost 99) is no builder.
         rows = recount_compaction.comparison_rows(*self.comparison_windows())
         self.assertEqual(rows, [("1", (None, 5, None, 6, None, None, None)), ("2", (None,) * 7),
                                 ("3 to 4", (25, 20, -5, 12, 9, -3, -2)), ("5 to 7", (None,) * 7), ("8 or more", (None,) * 7)])
@@ -1187,7 +1199,7 @@ class RecountCompactionMeasureTests(unittest.TestCase):
     def test_the_comparison_report_prints_dashes_for_empty_cells_and_names_the_other_changes(self):
         lines = recount_compaction.comparison_report(*self.comparison_windows()).splitlines()
         self.assertEqual(lines[-1], "#60, the Sonnet Reviewer trial, and the standards cleanup reach both groups; compaction reaches only one.")
-        rows = {line[:12].strip(): [line[12 + 19 * i:31 + 19 * i].strip() for i in range(7)] for line in lines[2:-1]}
+        rows = {line[:21].strip(): [line[21 + 19 * i:40 + 19 * i].strip() for i in range(7)] for line in lines[2:-1]}
         self.assertEqual(rows["3 to 4"], ["$25.00", "$20.00", "-$5.00", "$12.00", "$9.00", "-$3.00", "-$2.00"])
         self.assertEqual(rows["1"], ["-", "$5.00", "-", "$6.00", "-", "-", "-"])
         self.assertEqual(rows["8 or more"], ["-"] * 7)
@@ -1232,7 +1244,7 @@ class RecountCompactionMeasureTests(unittest.TestCase):
 
 
 class RecountCompactionVerdictTests(unittest.TestCase):
-    """The verdict over hand-built figures: saving, spend and per Steps group (compacted runs, of them reaching Iteration 3,
+    """The verdict over hand-built figures: saving, spend and per Implementation steps group (compacted runs, of them reaching Iteration 3,
     uncompacted runs, of them reaching Iteration 3). The saving is 3% of the spend unless a test says otherwise."""
     @staticmethod
     def verdict(saving, spend, groups):
@@ -1250,7 +1262,7 @@ class RecountCompactionVerdictTests(unittest.TestCase):
 
     def test_reopen_when_too_many_runs_reach_iteration_3_alone(self):
         word, held, _ = self.verdict(30, 1000, {**self.KEEP, "3 to 4": (10, 7, 10, 7)})  # 14/20 = 70%, compacted 70% against 70% expected
-        self.assertEqual((word, held), ("reopen it", ["14/20 (70.0%) of the after runs of 3 or more Steps reach Iteration 3, over 59%"]))
+        self.assertEqual((word, held), ("reopen it", ["14/20 (70.0%) of the after runs of 3 or more Implementation steps reach Iteration 3, over 59%"]))
 
     def test_reopen_when_the_compacted_runs_reach_iteration_3_more_often_alone(self):
         word, held, _ = self.verdict(30, 1000, {**self.KEEP, "3 to 4": (10, 6, 10, 3)})  # 9/20 = 45%; compacted 60% against 30% expected
@@ -1308,12 +1320,12 @@ class RecountCompactionVerdictTests(unittest.TestCase):
         self.assertEqual(recount_compaction.verdict_report(runs).splitlines(), [
             "verdict: reopen it",
             "  held: the measured saving $0.00 is 0.0% of the spend $6.00, under 2%",
-            "  held: 4/6 (66.7%) of the after runs of 3 or more Steps reach Iteration 3, over 59%",
+            "  held: 4/6 (66.7%) of the after runs of 3 or more Implementation steps reach Iteration 3, over 59%",
             "  held: the compacted runs reach Iteration 3 in 100.0% (2/2), 100.0 points above the expected 0.0%, at least 10",
             "  left out of the compacted runs condition, no uncompacted runs: 5 to 7",
-            "raw counts:", "  saving $0.00, spend $6.00", "  after runs of 3 or more Steps: 6, reaching Iteration 3: 4",
-            "  compacted runs: 3, reaching Iteration 3: 3", "  Steps 3 to 4: uncompacted runs 2, reaching Iteration 3: 0",
-            "  Steps 5 to 7: uncompacted runs 0, reaching Iteration 3: 0", "  Steps 8 or more: uncompacted runs 1, reaching Iteration 3: 1"])
+            "raw counts:", "  saving $0.00, spend $6.00", "  after runs of 3 or more Implementation steps: 6, reaching Iteration 3: 4",
+            "  compacted runs: 3, reaching Iteration 3: 3", "  Implementation steps 3 to 4: uncompacted runs 2, reaching Iteration 3: 0",
+            "  Implementation steps 5 to 7: uncompacted runs 0, reaching Iteration 3: 0", "  Implementation steps 8 or more: uncompacted runs 1, reaching Iteration 3: 1"])
 
     def test_a_keep_report_has_no_held_line(self):
         # 100 turns, a compaction from 170,000 to 50,000 before turn 1: 120,000 * 99 * 0.10 - (170,000 * 0.10 + 50,000 * 10) = $0.671 of a spend of $10
@@ -1323,9 +1335,9 @@ class RecountCompactionVerdictTests(unittest.TestCase):
         run["main_cost"] = 10.0
         self.assertEqual(recount_compaction.verdict_report([run]).splitlines(), [
             "verdict: keep the window", "  left out of the compacted runs condition, no uncompacted runs: 3 to 4",
-            "raw counts:", "  saving $0.67, spend $10.00", "  after runs of 3 or more Steps: 1, reaching Iteration 3: 0",
-            "  compacted runs: 1, reaching Iteration 3: 0", "  Steps 3 to 4: uncompacted runs 0, reaching Iteration 3: 0",
-            "  Steps 5 to 7: uncompacted runs 0, reaching Iteration 3: 0", "  Steps 8 or more: uncompacted runs 0, reaching Iteration 3: 0"])
+            "raw counts:", "  saving $0.67, spend $10.00", "  after runs of 3 or more Implementation steps: 1, reaching Iteration 3: 0",
+            "  compacted runs: 1, reaching Iteration 3: 0", "  Implementation steps 3 to 4: uncompacted runs 0, reaching Iteration 3: 0",
+            "  Implementation steps 5 to 7: uncompacted runs 0, reaching Iteration 3: 0", "  Implementation steps 8 or more: uncompacted runs 0, reaching Iteration 3: 0"])
 
 
 class RecountCompactionNoiseTests(unittest.TestCase):
@@ -1598,9 +1610,9 @@ class RecountStartupNoiseTests(unittest.TestCase):
 
 class PickSpecsTests(unittest.TestCase):
     """Hand-counted from fixtures/pick-specs/ (copied with __REPO__ and __NOREPO__ filled in) and a throwaway repo of commits,
-    oldest first: base, "Add s-a" Closes #101, "Add s-b" Closes #102. proj-mvdmio-suite holds s-a (#101: 2 Steps, 1 Iteration,
+    oldest first: base, "Add s-a" Closes #101, "Add s-b" Closes #102. proj-mvdmio-suite holds s-a (#101: 2 Implementation steps, 1 Iteration,
     2 test runs, 3 browser commands), s-b (#102: 4, 2, 4, 6), s-c (#103: 6, 3, 9, 12, its cwd in no repo), s-d (#104: 4, 2, 4, 0),
-    s-e (#105: 4, 2, 5, 5), s-f (no landing, so no run) and s-h (#107, first recorded 2026-11-05; 2 Steps, 2 Iterations: Verify Iteration 1 and a reduced verify after the rebase with no number, 2 test runs, 2 browser commands). proj-other holds s-g (#106,
+    s-e (#105: 4, 2, 5, 5), s-f (no landing, so no run) and s-h (#107, first recorded 2026-11-05; 2 Implementation steps, 2 Iterations: Verify Iteration 1 and a reduced verify after the rebase with no number, 2 test runs, 2 browser commands). proj-other holds s-g (#106,
     a landed run of another project). Implementers and Reviewers of every run also run tests and browser commands, which do
     not count. Medians 4, 2, 4, 5; 90th percentile 5.2, 2.6, 7.4, 9.6. Distances to the median: #101 1.9, #102 0.2, #103 3.65,
     #105 0.25; to the 90th percentile: #101 4.27, #102 2.17, #103 1.28, #105 2.12."""
@@ -1723,7 +1735,7 @@ class PickSpecsTests(unittest.TestCase):
         self.assertIsNone(pick_specs.pick(rows[:1], (4, 2, 4, 0), (4, 2, 4, 1)))
 
     def test_a_tie_goes_to_the_earlier_run_and_a_taken_run_is_left_out(self):
-        rows = [self.row(1, 3, 3, 3, 3), self.row(2, 5, 3, 3, 3)]  # both one away from 4 on the steps
+        rows = [self.row(1, 3, 3, 3, 3), self.row(2, 5, 3, 3, 3)]  # both one away from 4 on the `steps` count
         target, medians = (4, 3, 3, 3), (1, 1, 1, 1)
         self.assertEqual(pick_specs.pick(rows, target, medians).issue, 1)
         self.assertEqual(pick_specs.pick(rows[::-1], target, medians).issue, 2)
@@ -1902,9 +1914,9 @@ class RecordTests(unittest.TestCase):
 
     def test_a_verifier_verdict_holds_every_finding_and_none_is_no_finding(self):
         report = ("status: failed\ndeviations: none\nfindings:\n- Spec line 4 is missing\n  and wraps onto a second line\n"
-                  "- Hand check 2 failed twice\nstop: none")
+                  "- Verification step 2 failed twice\nstop: none")
         self.assertEqual(record.verdict("verifier", report), {"status": "failed", "findings": [
-            "Spec line 4 is missing\n  and wraps onto a second line", "Hand check 2 failed twice"]})
+            "Spec line 4 is missing\n  and wraps onto a second line", "Verification step 2 failed twice"]})
         self.assertEqual(record.verdict("verifier", "status: passed\nfindings:\n- none\nstop: none"), {"status": "passed", "findings": []})
         self.assertEqual(record.verdict("verifier", "status: passed\nfindings: none"), {"status": "passed", "findings": []})
         self.assertEqual(record.verdict("planner", "status: done\nfindings:\n- x"), {"status": "done", "findings": []})

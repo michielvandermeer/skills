@@ -232,7 +232,7 @@ def _lost(window):
 
 
 SCOPES = [("all", None), *((role, role) for role in ROLES)]
-# (row name, function of (window) -> cell); a later Step adds rows here
+# (row name, function of (window) -> cell); a later Implementation step adds rows here
 ROWS = [(f"{name} {scope}", functools.partial(fn, role=role))
         for name, fn in (("sessions", _sessions), ("sub-agents", _subagents), ("skills listing", _listing),
                          ("tools with Skill", functools.partial(_has_tool, tool="Skill")),

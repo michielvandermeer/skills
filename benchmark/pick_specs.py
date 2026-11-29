@@ -1,7 +1,7 @@
 """Pick the two mvdmio-suite Specs to record, from the real Claude Code session logs (#79).
 Reads <root>/*/<session>.jsonl and the sub-agent logs next to them with compaction_logs.py, for the project folders of
 mvdmio-suite, runs first recorded from --since on. A run that did not land is not a real implement run and is left out.
-Prints one line per run: its Issue, Steps, Iterations, test runs and browser commands. Steps are
+Prints one line per run: its Issue, Implementation steps, Iterations, test runs and browser commands. Implementation steps are
 recount_compaction.run_steps; Iterations are the run's Verifier dispatches, a reduced verify after the rebase included
 (a run with none counts its Reviewer dispatches, and at least 1); test runs and browser commands are the Verifiers' Bash
 calls matching metrics.TEST_RE and the tool calls compaction_logs.drives_browser accepts. Then the median shape and the 90th-percentile shape over the

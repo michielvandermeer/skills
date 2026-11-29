@@ -42,7 +42,7 @@ A document travels. An Issue is shared well beyond the session that wrote it, an
 
 So a durable document spends the plain words rather than a **Gloss**: *"what we do not know yet"*, not *"fog"*. Where a template fixes a section name, keep the name and gloss it once underneath.
 
-A document in the Tracker, an Issue, a Map, or a Spec, is also read by the **Product reader**: someone who knows the product but not its code, such as a QA tester. The part that says what is wrong and what changes is theirs. It names only what that reader meets on the product (screens, controls, commands they type, messages) and terms `CONTEXT.md` defines. Files, functions, classes, and internal parts belong to the technical part, which keeps the developer reader. Those sections are a Spec's Problem Statement, Solution, How to Check It, and User Stories, a `needs-` Issue's Motivation and Goal, and a Map's Destination.
+A document in the Tracker, an Issue, a Map, or a Spec, is also read by the **Product reader**: someone who knows the product but not its code, such as a QA tester. The part that says what is wrong and what changes is theirs. It names only what that reader meets on the product (screens, controls, commands they type, messages) and terms `CONTEXT.md` defines. Files, functions, classes, and internal parts belong to the technical part, which keeps the developer reader. Those sections are a Spec's Problem Statement, Solution, How to Verify It, and User Stories, a `needs-` Issue's Motivation and Goal, and a Map's Destination.
 
 ## Sentences
 

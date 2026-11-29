@@ -5,7 +5,7 @@ A Spec may carry **Stop rules**: numbers the finished change must stay within fo
 ## Considered Options
 
 - **A Verify finding.** Rejected: a finding sends the run into another Iteration to fix it. For a rule that the change touched too little, the fix would be to touch more, which is exactly what the rule warns against.
-- **The Implementer checks after each Step.** Rejected: a Step sees only its slice, and a Stop rule judges the whole change, as Review and Verify do.
+- **The Implementer checks after each Implementation step.** Rejected: an Implementation step sees only its slice, and a Stop rule judges the whole change, as Review and Verify do.
 - **The halt moves the Issue to `needs-grilling`.** Rejected: [ADR-0028](0028-implement-claims-its-issue-and-pushes-only-what-lands.md) limits a run's writes outside its working trees to the claim and the push of what lands.
 - **A Halt record that makes a resume halt again before it builds.** Rejected: a resume with no Halt record already reaches Verify and stops on the same rule. Building the corrected Spec takes deleting the branch and worktree and running again ([ADR-0004](0004-the-run-folder-is-outside-the-tracker.md)), so a record would save one Verify on a run nobody should resume.
 - **A Stop rule written anywhere in the Spec.** Rejected: the #1194 rule sat in one sentence of Implementation Decisions, where nothing looked for it.

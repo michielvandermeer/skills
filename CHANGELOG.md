@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-29: Verification steps and Implementation steps
+A Spec now lists its checks as Verification steps under How to Verify It, and `/implement` calls each slice of a Spec an Implementation step, as in `Implementation step 2/3 — <title>: done`. A Spec that still says How to Check It runs and validates as before. Before, "Hand check" read as a check a person had to do by hand, and "Step" meant both a slice of the Spec and an action in a check.
+
 ## 2026-11-29: Reviews flag surplus tests
 A Review now reports a test that repeats another test's proof, a case that belongs in a Theory row or a catalog test, and a test of code with no branch. A Spec names the tests to add, one per behaviour. Before, a Review could only ask for more tests, and mvdmio-suite grew to 25,500 of them.
 

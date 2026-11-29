@@ -7,7 +7,7 @@ In mvdmio-suite the count of test methods grew from 2,100 to 25,500 in six month
 ## Considered Options
 
 - **Leave the count to each repo's standards.** Rejected: mvdmio-suite already held "No duplicate tests" and "No test for code without a branch", and neither bound, because the Reviewer's principles named only the missing test.
-- **A fixed cap of tests per Step.** Rejected: the right count follows the branches a change adds, which a repo measures better in its own pre-review check.
+- **A fixed cap of tests per Implementation step.** Rejected: the right count follows the branches a change adds, which a repo measures better in its own pre-review check.
 - **Drop "Test the failure cases".** Rejected: an agent still writes the happy path first and stops there.
 
 ## Consequences

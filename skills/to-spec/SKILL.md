@@ -23,7 +23,7 @@ Then sketch out the seams at which you're going to test the feature. Existing se
 
 Issues live in the repo's **Tracker**: carry out each operation on one — file, read, list, rewrite, set status, comment, link, close — as `.agents/refs/tracker.md` says, or as [setup/LOCAL.md](../setup/LOCAL.md) says when the repo has no ref.
 
-Draft the Spec using the template below in a new temporary file in the OS temp directory. On a local Markdown Tracker the Issue file itself is the draft: file it at this step when the Issue is new, and write the whole of step 6's update into it. Read [`technical-writing/SKILL.md`](../technical-writing/SKILL.md) and follow it first (`/technical-writing` does not load as a skill): a Spec is read cold, weeks later, by someone who was not in this conversation, so it holds the durable-document bar. Problem Statement, Solution, How to Check It, and User Stories are the **Product reader**'s — someone who knows the product but not its code, such as a QA tester. There, "the user" is the person who uses the part of the product the change touches, and the sections name only what that person meets on the product and terms `CONTEXT.md` defines. Every file, function, class, and internal part goes in Implementation Decisions. In a repo with a `CONTEXT-MAP.md`, every `.agents/<kind>/` path in this skill gains a context subfolder — follow [domain-modeling/CONTEXT-PATHS.md](../domain-modeling/CONTEXT-PATHS.md).
+Draft the Spec using the template below in a new temporary file in the OS temp directory. On a local Markdown Tracker the Issue file itself is the draft: file it at this step when the Issue is new, and write the whole of step 6's update into it. Read [`technical-writing/SKILL.md`](../technical-writing/SKILL.md) and follow it first (`/technical-writing` does not load as a skill): a Spec is read cold, weeks later, by someone who was not in this conversation, so it holds the durable-document bar. Problem Statement, Solution, How to Verify It, and User Stories are the **Product reader**'s — someone who knows the product but not its code, such as a QA tester. There, "the user" is the person who uses the part of the product the change touches, and the sections name only what that person meets on the product and terms `CONTEXT.md` defines. Every file, function, class, and internal part goes in Implementation Decisions. In a repo with a `CONTEXT-MAP.md`, every `.agents/<kind>/` path in this skill gains a context subfolder — follow [domain-modeling/CONTEXT-PATHS.md](../domain-modeling/CONTEXT-PATHS.md).
 
 4. Dispatch a fresh **Cold reader** (`skills:cold-reader`, `agents/cold-reader.md` at the plugin root) with the draft's absolute path as the whole prompt. It gets no repo and no conversation. The Cold reader is pinned to Sonnet at medium effort ([ADR-0082](../../docs/adr/0082-a-cold-reader-explains-a-new-spec-back-before-the-validator.md)). A host without that agent type dispatches `general-purpose` with the same prompt.
 
@@ -57,13 +57,13 @@ What goes wrong for the user today, told as they meet it on the product.
 
 What the product does for the user once this lands: the screens, controls, commands, and messages they meet. When nothing changes for them, as in a refactor, one sentence says so.
 
-## How to Check It
+## How to Verify It
 
-A numbered list of **Hand checks**, covering every element of the Solution. Each is the setup it needs, the steps a person takes on the running product, and what they then see:
+A numbered list of **Verification steps**, covering every element of the Solution. Each is the setup it needs, the steps a person takes on the running product, and what they then see:
 
-<hand-check-example>
+<verification-step-example>
 1. Sign in as a customer with two accounts. Open Accounts. You see each account with its balance, and a total at the bottom.
-</hand-check-example>
+</verification-step-example>
 
 For a library, the person is the developer who calls it: call this, and get that back. When nothing changes for a person, one sentence says so and the list is empty.
 

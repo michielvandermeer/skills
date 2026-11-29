@@ -1,5 +1,5 @@
 """Read the Claude Code logs under a root into /implement runs, for recount_compaction.py: the turns of each Implementer,
-Reviewer and Verifier, their Step and Iteration numbers, their compactions, their findings and status as counts, and
+Reviewer and Verifier, their Implementation step and Iteration numbers, their compactions, their findings and status as counts, and
 how each run ended. Reads <root>/*/<session>.jsonl and <root>/*/<session>/subagents/agent-*.jsonl with the
 agent-*.meta.json next to them. read_log returns the prompt and the report text, for the functions that turn them into counts;
 every other function returns counts only, never log text."""
@@ -15,7 +15,7 @@ from recount_startup import _report_findings
 
 RUN_TYPES = {f"skills:{role}" for role in ("planner", "implementer", "reviewer", "verifier")}
 KEPT_ROLES = {"implementer", "reviewer", "verifier"}  # the sub-agents whose turns a later count reads again
-STEP_RE = re.compile(r"Step\s+(\d+)\s+of\s+(\d+)")
+STEP_RE = re.compile(r"(?:Implementation step|Step)\s+(\d+)\s+of\s+(\d+)")  # old logs say Step
 ITERATION_RE = re.compile(r"Iteration\s+(\d+)\s*(?:of|/)\s*(\d+)")
 # USD per million tokens: input, output, cache read, 5-minute cache write, 1-hour cache write; the baseline's own table
 PRICES = {"sonnet": (2, 10, 0.10, 2.50, 4), "opus": (4, 20, 0.20, 5, 8), "haiku": (0.10, 0.50, 0.01, 0.125, 0.20)}
@@ -157,8 +157,9 @@ def read_log(path, until):
 
 
 def _agent(log, agent_type, until):
-    """One sub-agent: id, role, model, turns in order, Step (n, of the builder) and Iteration numbers, its report as counts
-    and a status (findings, status, blocked), never the text; its run slug; its test runs and browser commands; its compactions; and its first record time."""
+    """One sub-agent: id, role, model, turns in order, Implementation step (n, of the builder) and Iteration numbers, its
+    report as counts and a status (findings, status, blocked), never the text; its run slug; its test runs and browser
+    commands; its compactions; and its first record time."""
     turns, prompt, first, facts = read_log(log, until)
     step, iteration = STEP_RE.search(prompt), ITERATION_RE.search(prompt)
     agent = {"id": log.stem.removeprefix("agent-"), "role": role_of(agent_type), "model": turns[0]["model"] if turns else None,
@@ -172,8 +173,8 @@ def _agent(log, agent_type, until):
 
 def _compactions(raw, turns, step):
     """The compactions of one log as {before, place, after, restored, read_again}: after is the context of the first turn
-    after it (None when no turn follows), restored that the host restored the Step file of builder step after it, and
-    read_again that the builder Read that file before its next change. A fixer (step None) has neither."""
+    after it (None when no turn follows), restored that the host restored the file of the builder's Implementation step
+    after it, and read_again that the builder Read that file before its next change. A fixer (step None) has neither."""
     step_file = re.compile(rf"0*{step}-.*\.md") if step is not None else None
     has = lambda names: step_file is not None and any(step_file.fullmatch(name) for name in names)
     return [{"before": c["before"], "place": c["place"], "after": turns[c["place"]]["context"] if c["place"] < len(turns) else None,

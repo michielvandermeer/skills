@@ -27,7 +27,7 @@ A description shows a reviewer what changed, that it works, and how risky it is 
 <the Issue's closing reference>
 ```
 
-Its reader is a reviewer who was never in the session. Read [`technical-writing/SKILL.md`](../technical-writing/SKILL.md) and write it at that bar (`/technical-writing` does not load as a skill): the repo's `CONTEXT.md` terms stand as they are, and this plugin's own words — Step, Iteration, Verifier, run folder — stay out. When the work came from an Issue, end with the closing reference the repo's Tracker ref (`.agents/refs/tracker.md`) gives; a ref that gives none gets the Issue's reference on its own line.
+Its reader is a reviewer who was never in the session. Read [`technical-writing/SKILL.md`](../technical-writing/SKILL.md) and write it at that bar (`/technical-writing` does not load as a skill): the repo's `CONTEXT.md` terms stand as they are, and this plugin's own words — Implementation step, Iteration, Verifier, run folder — stay out. When the work came from an Issue, end with the closing reference the repo's Tracker ref (`.agents/refs/tracker.md`) gives; a ref that gives none gets the Issue's reference on its own line.
 
 Write the description to a file outside the repo, in a folder made with `mktemp -d` that no other session shares, and pass it with `--body-file` to `gh pr create` or `gh pr edit`, or the host's equivalent.
 
@@ -65,7 +65,7 @@ A visual change shows a screenshot, or a short recording when the change is an i
 
 A change to no code that runs, such as a docs edit, says in one line that it needs no evidence. A check you could not run is named with the reason, in place of its output: every line of output in the description comes from a run you saw.
 
-After an implement run in this session, its final report names the Hand checks the Verifier ran on the code that landed. Use them as the after half unless the code changed since. The safety fact and Merge risk are yours to work out from the diff.
+After an implement run in this session, its final report names the Verification steps the Verifier ran on the code that landed. Use them as the after half unless the code changed since. The safety fact and Merge risk are yours to work out from the diff.
 
 ## Merge risk
 

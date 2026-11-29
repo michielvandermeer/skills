@@ -15,10 +15,10 @@ for every project directory. Per window it also counts the runs that land (the m
 .agents/runs/<slug>/halt.md and did not land) or do neither, the Hard violations, Judgement calls and failed Verifies
 per run, and the landing commits a later commit reverts, read from a read-only git log in the session's working directory.
 For the after window only it counts the Implementers that compacted (a system record of subtype compact_boundary) and
-how often, the context at and after each compaction, how often the host restored the builder's Step file, how many builders
+how often, the context at and after each compaction, how often the host restored the builder's Implementation step file, how many builders
 read it again before their next change, and the Implementers that reported blocked after compacting, by run slug and agent id.
 Then the measured saving of those compactions in dollars and as a share of the after window's spend, the mean builder cost of the
-compaction group against the control group per Steps group before and after, and the Reviewer split per window and Reviewer model.
+compaction group against the control group per Implementation steps group before and after, and the Reviewer split per window and Reviewer model.
 Then the verdict, keep the window or reopen it, with each condition that held and the raw counts behind it, and the noise list:
 the commits in this repo and in mvdmio-suite since the before window's start that could have moved the numbers.
 Prints counts, dates, commit subjects and model names, never log text.
@@ -51,11 +51,11 @@ STEP_GROUPS = [("0 (no builder)", 0, 0), ("1", 1, 1), ("2", 2, 2), ("3 to 4", 3,
 THRESHOLDS = (150_000, 200_000)  # a context is past one when it is strictly more
 COMPACTION_PEAK = 165_000  # the host fired every after-window compaction between 165,576 and 180,954, so a builder strictly past this would have compacted
 REOPEN_SAVING_UNDER = 0.02  # reopen the window when the measured saving is a smaller share of the after window's spend
-REOPEN_ITERATION_3_OVER = 59  # percent of after runs of 3 or more Steps reaching Iteration 3: the Issue's baseline 49% plus 10 points, not recomputed
-REOPEN_EXCESS = Fraction(1, 10)  # reopen when compacted runs reach Iteration 3 this much more often than the uncompacted runs of their Steps group
+REOPEN_ITERATION_3_OVER = 59  # percent of after runs of 3 or more Implementation steps reaching Iteration 3: the Issue's baseline 49% plus 10 points, not recomputed
+REOPEN_EXCESS = Fraction(1, 10)  # reopen when compacted runs reach Iteration 3 this much more often than the uncompacted runs of their Implementation steps group
 CALLED_OUT = {  # commit in this repo -> why the noise list names it
     "6bd7016": "#60, pushed 2026-11-07T01:47:33Z, shrinks every worker's start and so lowers both groups",
-    "0f8254c": "#56, 2026-11-04; Step files grew from about 5k to about 15k characters from 2026-11-05, so the before window has smaller Steps"}
+    "0f8254c": "#56, 2026-11-04; Implementation step files grew from about 5k to about 15k characters from 2026-11-05, so the before window has smaller Implementation steps"}
 IN_COMPACTION_GROUP = {"before": lambda a: max((t["context"] for t in a["turns"]), default=0) > COMPACTION_PEAK,
                        "after": lambda a: bool(a["compactions"])}  # a builder is in the compaction group when it compacted, or would have
 
@@ -87,7 +87,7 @@ def _money(amount):
 
 
 def measures(runs):
-    """[(measure, value)] over a list of runs, the rows later Steps lay out per window."""
+    """[(measure, value)] over a list of runs, the rows later Implementation steps lay out per window."""
     implementers = _implementers(runs)
     implementer_cost = sum(t["cost"] for a in implementers for t in a["turns"])
     peaks = [max(t["context"] for t in a["turns"]) for a in implementers if a["turns"]]
@@ -103,13 +103,13 @@ def measures(runs):
                  (f"cost of turns above {limit // 1000}k",
                   f"{_money(above)} ({above / implementer_cost:.0%} of Implementer cost)" if implementer_cost else _money(above))]
     big = [r for r in runs if run_steps(r) >= 3]
-    rows += [(f"runs of 3 or more Steps reaching Iteration {n}", _share(sum(run_iteration(r) >= n for r in big), len(big)))
+    rows += [(f"runs of 3 or more Implementation steps reaching Iteration {n}", _share(sum(run_iteration(r) >= n for r in big), len(big)))
              for n in (2, 3)]
     for name, low, high in STEP_GROUPS:
         costs = [run_cost(r) for r in runs if low <= run_steps(r) <= high]
-        rows.append((f"Steps {name} runs", str(len(costs))))
-        rows += [(f"Steps {name} median run cost", _money(statistics.median(costs)) if costs else "-"),
-                 (f"Steps {name} mean run cost", _money(statistics.fmean(costs)) if costs else "-")]
+        rows.append((f"Implementation steps {name} runs", str(len(costs))))
+        rows += [(f"Implementation steps {name} median run cost", _money(statistics.median(costs)) if costs else "-"),
+                 (f"Implementation steps {name} mean run cost", _money(statistics.fmean(costs)) if costs else "-")]
     return rows + _outcome_rows(runs)
 
 
@@ -128,7 +128,7 @@ def _outcome_rows(runs):
 
 
 def _table(runs):
-    return [f"{name:<50}{value}" for name, value in measures(runs)]
+    return [f"{name:<60}{value}" for name, value in measures(runs)]
 
 
 def second_baseline(before):
@@ -162,8 +162,8 @@ def window_report(windows, unresolved, scan=SCAN_TIME):
     lines = [f"windows: before = top-level session logs written and first recorded from {_iso(BASELINE_START)}, records up to "
              f"{_iso(BASELINE_END)}; after = SHAs all with {WINDOW_COMMIT}, or none and first record from {_iso(PUSHED)}; "
              f"mixed = SHAs both with and without it; all end at scan time {_iso(scan)}; unresolved SHAs {len(unresolved)}",
-             f"{'measure':<50}" + "".join(f"{name:>38}" for name in columns)]
-    lines += [f"{row:<50}" + "".join(f"{column[i][1]:>38}" for column in columns.values())
+             f"{'measure':<60}" + "".join(f"{name:>38}" for name in columns)]
+    lines += [f"{row:<60}" + "".join(f"{column[i][1]:>38}" for column in columns.values())
               for i, (row, _) in enumerate(next(iter(columns.values())))]
     return "\n".join(lines)
 
@@ -175,8 +175,9 @@ def _spread(values):
 
 def compaction_report(runs):
     """The compactions of the Implementers of runs (the after window) as text: how many compacted and how many times, the
-    context at each compaction and on the first turn after it, the share restored with the Step file and the share of
-    compacted builders that read it again, and the Implementers that reported blocked after compacting, by run slug and agent id."""
+    context at each compaction and on the first turn after it, the share restored with the Implementation step file and the
+    share of compacted builders that read it again, and the Implementers that reported blocked after compacting, by run slug
+    and agent id."""
     implementers = [(run, a) for run in runs for a in run["agents"] if a["role"] == "implementer"]
     compacted = [(run, a) for run, a in implementers if a["compactions"]]
     compactions = [c for _, a in compacted for c in a["compactions"]]
@@ -188,10 +189,10 @@ def compaction_report(runs):
             ("Implementers by compactions", ", ".join(f"{n}: {times[n]}" for n in sorted(times)) or "-"),
             ("context at compaction min / median / max", _spread([c["before"] for c in compactions])),
             ("context after compaction min / median / max", _spread([c["after"] for c in compactions if c["after"] is not None])),
-            ("builder compactions with the Step file restored", _share(sum(c["restored"] for c in builder_compactions), len(builder_compactions))),
-            ("compacted builders reading the Step file again", _share(sum(any(c["read_again"] for c in a["compactions"]) for a in builders), len(builders))),
+            ("builder compactions with the Implementation step file restored", _share(sum(c["restored"] for c in builder_compactions), len(builder_compactions))),
+            ("compacted builders reading the Implementation step file again", _share(sum(any(c["read_again"] for c in a["compactions"]) for a in builders), len(builders))),
             ("Implementers blocked after a compaction", str(len(blocked)))]
-    return "\n".join(["compactions in the after window", *(f"{name:<50}{value}" for name, value in rows),
+    return "\n".join(["compactions in the after window", *(f"{name:<63}{value}" for name, value in rows),
                       *(f"  {slug} {agent}" for slug, agent in blocked)])
 
 
@@ -224,14 +225,14 @@ def _saving_and_spend(runs):
 
 
 def _builder_costs(runs, window, low, high, grouped):
-    """The cost of each builder (an Implementer with a Step) of the runs whose Steps are low to high, in the compaction
+    """The cost of each builder (an Implementer with an Implementation step) of the runs whose Implementation steps are low to high, in the compaction
     group of window when grouped, else in the control group."""
     return [sum(t["cost"] for t in a["turns"]) for r in runs if low <= run_steps(r) <= high for a in r["agents"]
             if a["role"] == "implementer" and a["step"] is not None and IN_COMPACTION_GROUP[window](a) == grouped]
 
 
 class Comparison(NamedTuple):
-    """The cells of one Steps group of the comparison: mean builder cost of each group before and after, and the changes."""
+    """The cells of one Implementation steps group of the comparison: mean builder cost of each group before and after, and the changes."""
     compaction_before: Optional[float]
     compaction_after: Optional[float]
     compaction_change: Optional[float]
@@ -242,8 +243,8 @@ class Comparison(NamedTuple):
 
 
 def comparison_rows(before, after):
-    """[(Steps group, Comparison)]: mean builder cost of the compaction group before and after, its change, the same for the
-    control group, and the compaction group's change minus the control group's. The 0 group has no builders.
+    """[(Implementation steps group, Comparison)]: mean builder cost of the compaction group before and after, its change,
+    the same for the control group, and the compaction group's change minus the control group's. The 0 group has no builders.
     A cell with no builder, or a change needing one, is None."""
     rows = []
     for name, low, high in STEP_GROUPS[1:]:
@@ -257,12 +258,13 @@ def comparison_rows(before, after):
 
 
 def comparison_report(before, after):
-    """The builder cost per Step of the compaction group against the control group, per Steps group and window, as text."""
+    """The builder cost per Implementation step of the compaction group against the control group, per Implementation steps
+    group and window, as text."""
     heads = ["compaction before", "compaction after", "compaction change", "control before", "control after", "control change", "difference"]
     cell = lambda value: "-" if value is None else _money(value)
     return "\n".join(["mean builder cost, compaction group against control group",
-                      f"{'Steps':<12}" + "".join(f"{head:>19}" for head in heads),
-                      *(f"{name:<12}" + "".join(f"{cell(value):>19}" for value in cells) for name, cells in comparison_rows(before, after)),
+                      f"{'Implementation steps':<21}" + "".join(f"{head:>19}" for head in heads),
+                      *(f"{name:<21}" + "".join(f"{cell(value):>19}" for value in cells) for name, cells in comparison_rows(before, after)),
                       "#60, the Sonnet Reviewer trial, and the standards cleanup reach both groups; compaction reaches only one."])
 
 
@@ -290,7 +292,7 @@ def reviewer_report(windows):
 
 
 class VerdictGroup(NamedTuple):
-    """The runs of one Steps group: compacted, of them reaching Iteration 3, uncompacted, of them reaching Iteration 3."""
+    """The runs of one Implementation steps group: compacted, of them reaching Iteration 3, uncompacted, of them reaching Iteration 3."""
     compacted: int
     compacted_reached: int
     plain: int
@@ -298,7 +300,8 @@ class VerdictGroup(NamedTuple):
 
 
 def verdict_groups(runs):
-    """{Steps group: VerdictGroup} over the runs of 3 or more Steps; a compacted run has an Implementer that compacted."""
+    """{Implementation steps group: VerdictGroup} over the runs of 3 or more Implementation steps; a compacted run has an
+    Implementer that compacted."""
     groups = {}
     for name, low, high in STEP_GROUPS[3:]:
         in_group = [r for r in runs if low <= run_steps(r) <= high]
@@ -312,15 +315,16 @@ def verdict_groups(runs):
 def verdict(saving, spend, groups):
     """("reopen it" or "keep the window", [each condition that held, with its figures], [groups left out of the third
     condition]). Reopen when the saving is under REOPEN_SAVING_UNDER of the spend (a spend of 0 gives a share of 0), when
-    over REOPEN_ITERATION_3_OVER percent of the runs of 3 or more Steps reach Iteration 3, or when the compacted runs
-    reach it REOPEN_EXCESS or more above the average, over those runs, of the rate of the uncompacted runs of their Steps
-    group. A group with compacted runs and no uncompacted ones is left out of the third condition. groups is verdict_groups."""
+    over REOPEN_ITERATION_3_OVER percent of the runs of 3 or more Implementation steps reach Iteration 3, or when the
+    compacted runs reach it REOPEN_EXCESS or more above the average, over those runs, of the rate of the uncompacted runs of
+    their Implementation steps group. A group with compacted runs and no uncompacted ones is left out of the third condition.
+    groups is verdict_groups."""
     held, share = [], saving / spend if spend else 0.0
     if share < REOPEN_SAVING_UNDER:
         held.append(f"the measured saving {_money(saving)} is {share:.1%} of the spend {_money(spend)}, under {REOPEN_SAVING_UNDER:.0%}")
     big, reached = sum(g.compacted + g.plain for g in groups.values()), sum(g.compacted_reached + g.plain_reached for g in groups.values())
     if reached * 100 > REOPEN_ITERATION_3_OVER * big:
-        held.append(f"{_share(reached, big)} of the after runs of 3 or more Steps reach Iteration 3, over {REOPEN_ITERATION_3_OVER}%")
+        held.append(f"{_share(reached, big)} of the after runs of 3 or more Implementation steps reach Iteration 3, over {REOPEN_ITERATION_3_OVER}%")
     left_out = [name for name, g in groups.items() if g.compacted and not g.plain]
     used = [g for g in groups.values() if g.compacted and g.plain]
     compacted, compacted_reached = sum(g.compacted for g in used), sum(g.compacted_reached for g in used)
@@ -344,10 +348,10 @@ def verdict_report(runs):
     if left_out:
         lines.append(f"  left out of the compacted runs condition, no uncompacted runs: {', '.join(left_out)}")
     lines += ["raw counts:", f"  saving {_money(saving)}, spend {_money(spend)}",
-              f"  after runs of 3 or more Steps: {sum(g.compacted + g.plain for g in groups.values())}, "
+              f"  after runs of 3 or more Implementation steps: {sum(g.compacted + g.plain for g in groups.values())}, "
               f"reaching Iteration 3: {sum(g.compacted_reached + g.plain_reached for g in groups.values())}",
               f"  compacted runs: {sum(g.compacted for g in groups.values())}, reaching Iteration 3: {sum(g.compacted_reached for g in groups.values())}",
-              *(f"  Steps {name}: uncompacted runs {g.plain}, reaching Iteration 3: {g.plain_reached}" for name, g in groups.items())]
+              *(f"  Implementation steps {name}: uncompacted runs {g.plain}, reaching Iteration 3: {g.plain_reached}" for name, g in groups.items())]
     return "\n".join(lines)
 
 

@@ -4,7 +4,7 @@ A Spec is the whole input to an `/implement` run, and that run has no one to ask
 
 Before it chooses the change, `/to-spec` sharpens the task, as pstack's `/sharpen` does: how a top expert would approach it, what the person is really after, and which constraints serve that. Check from outside is the part of that pass the Validator can see in the finished Spec.
 
-The Planner slices a Spec into Steps that each fit one session, but the run reviews, verifies, and lands the whole Spec as one change. So a Spec that holds several changes, each of which could ship alone, is too big. The Validator reports it, and a person splits it or moves the change to `/wayfinder`.
+The Planner slices a Spec into Implementation steps that each fit one session, but the run reviews, verifies, and lands the whole Spec as one change. So a Spec that holds several changes, each of which could ship alone, is too big. The Validator reports it, and a person splits it or moves the change to `/wayfinder`.
 
 ## Considered Options
 
