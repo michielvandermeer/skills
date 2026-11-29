@@ -2038,22 +2038,38 @@ class ReplayTests(unittest.TestCase):
         self.git(self.clone, "init", "-q", "-b", "main")
         (self.clone / "a.txt").write_text("one\n")
         self.git(self.clone, "add", "."), self.git(self.clone, "commit", "-q", "-m", "base")
+        self.base = self.git(self.clone, "rev-parse", "HEAD")
         (self.clone / "a.txt").write_text("one\ntwo\n")
-        self.git(self.clone, "commit", "-q", "-am", "landed")
+        self.git(self.clone, "-c", "user.name=Author", "-c", "user.email=author@a", "commit", "-q", "-am", "landed\n\nbody line")
         self.landed = self.git(self.clone, "rev-parse", "HEAD")
         self.skills = self.tmp / "skills"
         (self.skills / "agents").mkdir(parents=True)
         (self.skills / "agents" / "verifier.md").write_text("---\nname: verifier\nmodel: sonnet\neffort: high\n---\nbody\n", encoding="utf-8")
         self.bench = self.tmp / "bench"
-        row = {"n": 2, "role": "verifier", "agent": "skills:verifier", "prompt": "Verify the run", "start": self.landed,
+        self.worktree = self.clone / ".claude" / "worktrees" / "1-slug"
+        self.prompt = f"Run worktree (the only directory you work in): {self.worktree}\n\n- Base branch: bench-run\nVerify the run"
+        row = {"n": 2, "role": "verifier", "agent": "skills:verifier", "prompt": self.prompt, "start": self.landed,
                "cost": {"cost_usd": 0.5, "by_model": {}}, "verdict": {"status": "failed", "findings": self.FINDINGS}}
-        recorded = {"run_id": "run-1", "spec": "s", "dispatches": [row],
-                    "seeded_dispatch": {**row, "cost": None, "verdict": None, "seeded": True}}
+        hunk = {"path": "a.txt", "patch": "diff --git a/a.txt b/a.txt\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1,2 @@\n one\n+two\n"}
+        self.recorded = {"run_id": "run-1", "spec": "s", "base": self.base, "session_id": "sess", "dispatches": [row],
+                         "seeded_dispatch": {**row, "start": "0" * 40, "cost": None, "verdict": None, "seeded": True, "hunk": hunk}}
+        recorded = self.recorded
         (self.bench / "work" / "recorded" / "run-1").mkdir(parents=True)
         (self.bench / "work" / "recorded" / "run-1" / "recorded.json").write_text(json.dumps(recorded), encoding="utf-8")
         self.fake = [sys.executable, str(HERE / "fixtures" / "fake_replay_claude.py")]
 
-    def replay(self, report, judge_reply="1: yes\n2: yes", dispatch="2", claude_cmd=None, on_spend=None):
+    def save_recorded(self):
+        (self.bench / "work" / "recorded" / "run-1" / "recorded.json").write_text(json.dumps(self.recorded), encoding="utf-8")
+
+    def record_calls(self, *calls):
+        """Agent calls in the Recorded run's main transcript: each an input dict, with this run's prompt unless it names one."""
+        folder = self.bench / "work" / "recorded" / "run-1" / "transcripts"
+        folder.mkdir(exist_ok=True)
+        lines = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"prompt": self.prompt, **call}}]}}
+                 for call in calls]
+        (folder / "sess.jsonl").write_text("\n".join(json.dumps(line) for line in lines) + "\n", encoding="utf-8")
+
+    def replay(self, report, judge_reply="1: yes\n2: yes", dispatch="2", claude_cmd=None, on_spend=None, clone=None):
         """Replay `dispatch` of the recorded run on the fake claude; (result, what the fake saw)."""
         env = dict(CLAUDE_CONFIG_DIR=str(self.tmp / "cfg"), FAKE_REPORT=report, FAKE_JUDGE_REPLY=judge_reply,
                    FAKE_ARGV_FILE=str(self.tmp / "argv.json"))
@@ -2062,7 +2078,7 @@ class ReplayTests(unittest.TestCase):
         saved = run.HERE, run.load_specs
         run.HERE, run.load_specs = self.bench, lambda ids: [{"id": "s", "repo": "o/clone", "issue": 7}]
         try:
-            result = replay.replay("run-1", dispatch, self.skills, claude_cmd or self.fake, self.clone, on_spend=on_spend)
+            result = replay.replay("run-1", dispatch, self.skills, claude_cmd or self.fake, clone or self.clone, on_spend=on_spend)
         finally:
             run.HERE, run.load_specs = saved
             for k, v in old.items():
@@ -2074,7 +2090,7 @@ class ReplayTests(unittest.TestCase):
         result, seen = self.replay(self.FAILED)
         argv = seen["argv"]
         value = lambda flag: argv[argv.index(flag) + 1]
-        self.assertEqual((value("-p"), value("--agent"), value("--model"), value("--effort")), ("Verify the run", "skills:verifier", "sonnet", "high"))
+        self.assertEqual((value("-p"), value("--agent"), value("--model"), value("--effort")), (self.prompt, "skills:verifier", "sonnet", "high"))
         self.assertEqual(Path(value("--plugin-dir")), self.skills.resolve())
         self.assertEqual(value("--permission-mode"), "bypassPermissions")
         self.assertEqual(value("--append-system-prompt"), run.BENCH_PROMPT)
@@ -2087,7 +2103,7 @@ class ReplayTests(unittest.TestCase):
         self.assertNotIn("hooks", settings)
         self.assertEqual((seen["env"]["SKILLS_BENCHMARK"], seen["env"]["GIT_CONFIG_COUNT"]), ("1", "3"))
         self.assertEqual(seen["head"], self.landed)
-        self.assertEqual(Path(seen["cwd"]), self.bench / "work" / "replay-w")
+        self.assertEqual(Path(seen["cwd"]), self.worktree)
         self.assertEqual(self.git(self.clone, "worktree", "list", "--porcelain").count("worktree "), 1)  # its worktree is gone
 
     def test_a_checkout_whose_agent_file_lacks_model_or_effort_refuses_before_any_claude_call(self):
@@ -2166,10 +2182,85 @@ class ReplayTests(unittest.TestCase):
     def test_the_seeded_dispatch_needs_a_status_other_than_passed_and_a_finding_and_calls_no_judge(self):
         cases = (("status: failed\nfindings:\n- test a fails\nstop: none", None),
                  ("status: passed\nfindings:\n- test a fails\nstop: none", "status passed on the seeded dispatch"),
-                 ("status: failed\nfindings:\n- none\nstop: none", "no finding on the seeded dispatch"))
+                 ("status: failed\nfindings:\n- none\nstop: none", "no finding on the seeded dispatch"),
+                 ("status: stopped\nfindings:\n- None (no test ran)\nstop: none", "no finding on the seeded dispatch"),
+                 ("status: stopped\nfindings:\n- none (x)\n- test a fails\nstop: none", None),
+                 ("status: blocked\nfindings:\n- none (the Spec is not on disk)\nstop: none",
+                  "status blocked on the seeded dispatch: the Verifier could not check the change, so it caught nothing"),
+                 ("status: blocked\nfindings:\n- test a fails\nstop: none",
+                  "status blocked on the seeded dispatch: the Verifier could not check the change, so it caught nothing"))
         for report, reason in cases:
             result, _ = self.replay(report, dispatch="seeded")
             self.assertEqual((result["reason"], result["judge_cost"], result["raised"], result["recorded_cost"]), (reason, 0.0, None, None), report)
+
+    def test_the_worktree_is_at_the_path_the_prompt_names_even_when_the_clone_is_reached_through_a_symlink(self):
+        link = self.tmp / "link"
+        link.symlink_to(self.clone)
+        for prompt in (self.prompt, f"Axis: Standards. Work only in {self.worktree}.\n\nDiff: `git diff bench-run...HEAD`"):
+            self.recorded["dispatches"][0]["prompt"] = prompt
+            self.save_recorded()
+            result, seen = self.replay(self.FAILED, clone=link)
+            self.assertEqual((Path(seen["cwd"]), result["worktree"]), (self.worktree, str(self.worktree)), prompt)
+            self.assertFalse(self.worktree.exists())  # cleaned up like the default one
+
+    def test_a_prompt_that_names_no_worktree_in_the_clone_falls_back_to_the_replay_folder(self):
+        for prompt in ("Verify the run", f"Work only in {self.tmp}/elsewhere/.claude/worktrees/1-slug."):
+            self.recorded["dispatches"][0]["prompt"] = prompt
+            self.save_recorded()
+            _, seen = self.replay(self.FAILED)
+            self.assertEqual(Path(seen["cwd"]), self.bench / "work" / "replay-w", prompt)
+
+    def test_the_clone_has_the_base_branch_the_prompt_names_at_the_recorded_base_and_loses_it_after(self):
+        _, seen = self.replay(self.FAILED)
+        self.assertEqual(seen["branches"], [f"{run.BASE_BRANCH} {self.base}", f"main {self.landed}"])
+        self.assertEqual(self.git(self.clone, "for-each-ref", "--format=%(refname:short)", "refs/heads"), "main")
+        self.git(self.clone, "branch", run.BASE_BRANCH, self.landed)  # one an earlier Replay left behind does not get in the way
+        _, seen = self.replay(self.FAILED)
+        self.assertEqual(seen["branches"][0], f"{run.BASE_BRANCH} {self.base}")
+
+    def test_the_seeded_dispatch_is_built_on_the_copied_dispatchs_start_with_its_hunk_reverted_and_nothing_says_seeded(self):
+        result, seen = self.replay("status: failed\nfindings:\n- test a fails\nstop: none", dispatch="seeded")
+        self.assertTrue(result["passed"], result["reason"])
+        self.assertEqual((seen["parent"], seen["a_txt"], seen["message"]), (self.git(self.clone, "rev-parse", f"{self.landed}^"), "one\n", "landed\n\nbody line"))
+        fmt = lambda f: self.git(self.clone, "show", "-s", "--date=raw", f"--format={f}", self.landed)
+        self.assertEqual((seen["author"], seen["committer"]), (fmt("%an|%ae|%ad"), fmt("%cn|%ce|%cd")))
+        self.assertNotIn("seed", seen["message"].lower())
+        self.assertNotEqual(seen["head"], self.landed)
+
+    def test_a_seeded_hunk_that_does_not_apply_refuses_before_claude_runs_and_leaves_the_clone_clean(self):
+        self.recorded["seeded_dispatch"]["hunk"]["patch"] = self.recorded["seeded_dispatch"]["hunk"]["patch"].replace("+two", "+three")
+        self.save_recorded()
+        with self.assertRaises(SystemExit) as refused:
+            self.replay(self.FAILED, claude_cmd=[sys.executable, "-c", "raise SystemExit('claude was called')"], dispatch="seeded")
+        self.assertIn("the seeded hunk does not reverse-apply", str(refused.exception))
+        self.assertFalse((self.bench / "runs").exists())
+        self.assertEqual(self.git(self.clone, "worktree", "list", "--porcelain").count("worktree "), 1)
+        self.assertEqual(self.git(self.clone, "for-each-ref", "--format=%(refname:short)", "refs/heads"), "main")
+
+    def test_model_and_effort_come_from_the_recorded_agent_call_and_the_agent_file_fills_what_it_did_not_pass(self):
+        cases = (({"model": "opus", "effort": "low"}, ("opus", "low", "call", "call")),
+                 ({"model": "haiku"}, ("haiku", "high", "call", "agent file")),
+                 ({"effort": "medium", "prompt": "another dispatch"}, ("sonnet", "high", "agent file", "agent file")))
+        for call, (model, effort, model_source, effort_source) in cases:
+            self.record_calls({"model": "opus", "effort": "xhigh", "prompt": "an earlier dispatch"}, call)
+            for dispatch in ("2", "seeded"):
+                result, seen = self.replay(self.FAILED if dispatch == "2" else "status: failed\nfindings:\n- x\nstop: none", dispatch=dispatch)
+                argv = seen["argv"]
+                self.assertEqual((argv[argv.index("--model") + 1], argv[argv.index("--effort") + 1]), (model, effort), (call, dispatch))
+                self.assertEqual((result["model_source"], result["effort_source"]), (model_source, effort_source), (call, dispatch))
+        saved = json.loads(next((self.bench / "runs").glob("replay-*/result.json")).read_text(encoding="utf-8"))
+        self.assertIn("model_source", saved)
+
+    def test_a_call_that_passed_both_needs_no_agent_file_and_one_that_passed_neither_still_refuses_without_it(self):
+        (self.skills / "agents" / "verifier.md").unlink()
+        self.record_calls({"model": "opus", "effort": "low"})
+        result, _ = self.replay(self.FAILED)
+        self.assertEqual((result["model"], result["effort"]), ("opus", "low"))
+        self.record_calls({"model": "opus"})
+        with self.assertRaises(SystemExit) as refused:
+            self.replay(self.FAILED)
+        self.assertIn("verifier.md does not exist", str(refused.exception))
+        self.assertEqual(replay.agent_header(self.skills, "verifier", {"model": "m", "effort": "e"}), ("m", "e"))
 
     def test_an_unknown_dispatch_or_one_without_a_recorded_verdict_refuses(self):
         with self.assertRaises(SystemExit) as refused:
@@ -2184,7 +2275,7 @@ class ReplayTests(unittest.TestCase):
         self.assertIn("dispatch 2 of run-1 has no recorded verdict", str(refused.exception))
 
     def test_a_worktree_a_crashed_replay_left_does_not_get_in_the_way(self):
-        leftover = self.bench / "work" / "replay-w"
+        leftover = self.worktree
         self.git(self.clone, "-c", "core.longpaths=true", "worktree", "add", "-q", "--detach", str(leftover), "HEAD")
         (leftover / "crash.txt").write_text("half done")
         result, seen = self.replay(self.FAILED)

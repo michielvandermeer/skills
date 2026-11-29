@@ -64,9 +64,14 @@ def reached(recorded, got, raised):
 
 
 def seeded_reached(got):
-    """None when a Replay of the seeded dispatch caught the break: a status other than passed and at least one finding."""
+    """None when a Replay of the seeded dispatch caught the break: status failed or stopped and at least one real finding.
+    A blocked Verifier checked nothing, and a finding that starts with "none" says there is none."""
     if got["status"] == "passed":
         return "status passed on the seeded dispatch"
-    if not got["findings"]:
+    if got["status"] == "blocked":
+        return "status blocked on the seeded dispatch: the Verifier could not check the change, so it caught nothing"
+    if got["status"] not in ("failed", "stopped"):
+        return f"status {got['status']} on the seeded dispatch: not failed or stopped"
+    if not any(not f.strip().lower().startswith("none") for f in got["findings"]):
         return "no finding on the seeded dispatch"
     return None

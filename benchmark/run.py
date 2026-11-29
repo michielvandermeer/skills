@@ -36,6 +36,7 @@ import yamlish
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # the skills checkout this benchmark lives in
+BASE_BRANCH = "bench-run"  # the branch a run's worktree is on, and the base its prompts name
 BENCH_PROMPT = ("Benchmark mode: SKILLS_BENCHMARK=1. SKILLS_BENCHMARK_LOG names the log file and bench-log appends to it. "
                 "Follow the Benchmark mode section of the implement skill.")
 DOLLARS_PER_RUN = (20, 30)  # ref/token-analysis.md: about $20 on Sonnet only, $29 on average, per /implement run
@@ -234,7 +235,7 @@ def run_one(side, sha, plugin_dir, spec, index, settings):
     run_dir = HERE / "runs" / run_id
     clone, worktree, session_id = settings.clone, HERE / "work" / "w", str(uuid.uuid4())
     reset_clone(clone)
-    git(clone, "-c", "core.longpaths=true", "worktree", "add", "-q", "-b", "bench-run", str(worktree), spec["base"])
+    git(clone, "-c", "core.longpaths=true", "worktree", "add", "-q", "-b", BASE_BRANCH, str(worktree), spec["base"])
     try:
         mcp = mcp_config(spec, worktree)
     except SystemExit:  # refused before the run starts: leave no worktree behind

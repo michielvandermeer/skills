@@ -1,8 +1,9 @@
 """Stands in for `claude -p` in the Replay tests; never talks to a model.
 
-A call with --agent is a Replay's session: it echoes its argv, working folder, HEAD and guard environment into the
-file FAKE_ARGV_FILE, runs the status line command its --settings names, writes a main transcript where Claude Code
-would, and prints stream-json whose init event names the agent and whose result is the report in FAKE_REPORT.
+A call with --agent is a Replay's session: it echoes its argv, working folder, HEAD (with its parent, author, committer,
+message and a.txt), the clone's branches and its guard environment into the file FAKE_ARGV_FILE, runs the status line
+command its --settings names, writes a main transcript where Claude Code would, and prints stream-json whose init event
+names the agent and whose result is the report in FAKE_REPORT.
 Any other call is the judge: it prints a json result whose text is FAKE_JUDGE_REPLY and whose total_cost_usd is 0.02."""
 import json
 import os
@@ -19,9 +20,15 @@ if "--agent" not in args:
     sys.exit(0)
 
 session, plugin = value("--session-id"), value("--plugin-dir")
-head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
+head = git("rev-parse", "HEAD")
+commit = {"parent": git("rev-parse", "HEAD^"), "message": git("show", "-s", "--format=%B", "HEAD"),
+          "author": git("show", "-s", "--date=raw", "--format=%an|%ae|%ad", "HEAD"),
+          "committer": git("show", "-s", "--date=raw", "--format=%cn|%ce|%cd", "HEAD"),
+          "a_txt": Path("a.txt").read_text(encoding="utf-8") if Path("a.txt").exists() else None,
+          "branches": git("for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads").splitlines()}
 guards = {k: os.environ.get(k) for k in ("SKILLS_BENCHMARK", "BENCH_GUARD_BIN", "GIT_CONFIG_COUNT")}
-Path(os.environ["FAKE_ARGV_FILE"]).write_text(json.dumps({"argv": args, "cwd": os.getcwd(), "head": head, "env": guards}), encoding="utf-8")
+Path(os.environ["FAKE_ARGV_FILE"]).write_text(json.dumps({"argv": args, "cwd": os.getcwd(), "head": head, "env": guards, **commit}), encoding="utf-8")
 
 settings = json.loads(Path(value("--settings")).read_text(encoding="utf-8"))
 command = settings["statusLine"]["command"]

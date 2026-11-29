@@ -7,12 +7,16 @@ recorded verdict (ADR-0086).
 in recorded.json, or `seeded`. <checkout> is a skills directory and may hold uncommitted changes.
 
 The Replay runs `claude -p` with the recorded prompt, as the dispatch's plugin agent, in a worktree of the benchmark
-clone at the dispatch's recorded commit, under every guard a full run has (run.py). Its model and effort come from the
-checkout's agents/<role>.md header. Exit code 0 when it passed, 1 when it failed, 2 when it could not run."""
+clone at the dispatch's recorded commit (the seeded dispatch's: that commit with the seeded hunk reverted), under every
+guard a full run has (run.py). The worktree sits at the path the prompt names, and the clone has the base branch the
+prompt names. Model and effort are the ones the recorded Agent call passed, else the checkout's agents/<role>.md header.
+Exit code 0 when it passed, 1 when it failed, 2 when it could not run."""
 import argparse
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -22,22 +26,68 @@ import judge
 import metrics
 import record
 import run
+import seed
 import usage_share
 
 
-def agent_header(checkout, role):
-    """(model, effort) from the front matter of <checkout>/agents/<role>.md; SystemExit when the file or a value is missing."""
-    path = Path(checkout) / "agents" / f"{role}.md"
-    try:
-        text = path.read_text(encoding="utf-8")
-    except OSError:
-        raise SystemExit(f"{path} does not exist: the Replay would run the {role} agent on an unknown model and effort")
-    header = re.match(r"---\r?\n(.*?)\r?\n---", text, re.S)
-    values = dict(re.findall(r"^(model|effort):[ \t]*(\S+)", header.group(1) if header else "", re.M))
-    missing = [key for key in ("model", "effort") if key not in values]
-    if missing:
-        raise SystemExit(f"{path} has no {' or '.join(missing)} in its header: the Replay would not know what to run it on")
-    return values["model"], values["effort"]
+def agent_header(checkout, role, passed=None):
+    """(model, effort): the values in `passed` (a recorded Agent call's), else those in the front matter of
+    <checkout>/agents/<role>.md; SystemExit when the file or a value the call did not pass is missing."""
+    passed = passed or {}
+    wanted = [key for key in ("model", "effort") if not passed.get(key)]
+    values = {}
+    if wanted:
+        path = Path(checkout) / "agents" / f"{role}.md"
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            raise SystemExit(f"{path} does not exist: the Replay would run the {role} agent on an unknown model and effort")
+        header = re.match(r"---\r?\n(.*?)\r?\n---", text, re.S)
+        values = dict(re.findall(r"^(model|effort):[ \t]*(\S+)", header.group(1) if header else "", re.M))
+        missing = [key for key in wanted if key not in values]
+        if missing:
+            raise SystemExit(f"{path} has no {' or '.join(missing)} in its header: the Replay would not know what to run it on")
+    return passed.get("model") or values["model"], passed.get("effort") or values["effort"]
+
+
+def recorded_call(folder, recorded, prompt):
+    """The input of the Agent call in the Recorded run's main transcript whose prompt is `prompt`; {} when there is none."""
+    path = folder / "transcripts" / f"{recorded.get('session_id')}.jsonl"
+    for o in metrics._lines(path) if path.is_file() else []:
+        content = (o.get("message") or {}).get("content") if isinstance(o.get("message"), dict) else None
+        for block in content if isinstance(content, list) else []:
+            if isinstance(block, dict) and block.get("type") == "tool_use" and block.get("name") in ("Agent", "Task"):
+                call = block.get("input") or {}
+                if (call.get("prompt") or "").strip() == (prompt or "").strip():
+                    return call
+    return {}
+
+
+WORKTREE_RE = re.compile(r"(/[^\s`'\"<>]*/\.claude/worktrees/[^/\s`'\"<>]+)")
+
+
+def prompt_worktree(prompt, clone):
+    """The run worktree the prompt names, as the prompt spells it, when it lies inside the clone; else None."""
+    for found in WORKTREE_RE.findall(prompt or ""):
+        path = Path(found.rstrip(".,;:)"))
+        if path.resolve().is_relative_to(Path(clone).resolve()):
+            return path
+    return None
+
+
+def seeded_commit(worktree, start, patch):
+    """Check `worktree` out at a commit that is `start` with `patch` reverse-applied: same parent, message, author and
+    committer as `start`. SystemExit when the patch does not apply."""
+    if seed._git(worktree, "apply", "-R", "--index", "--whitespace=nowarn", "-", input=patch, check=False) is None:
+        raise SystemExit(f"the seeded hunk does not reverse-apply to {start[:12]}: the seeded dispatch cannot be built")
+    show = lambda fmt: run.git(worktree, "show", "-s", "--date=raw", f"--format={fmt}", start)
+    env = {**os.environ, "GIT_AUTHOR_NAME": show("%an"), "GIT_AUTHOR_EMAIL": show("%ae"), "GIT_AUTHOR_DATE": show("%ad"),
+           "GIT_COMMITTER_NAME": show("%cn"), "GIT_COMMITTER_EMAIL": show("%ce"), "GIT_COMMITTER_DATE": show("%cd")}
+    made = subprocess.run(["git", "commit-tree", run.git(worktree, "write-tree"), "-p", run.git(worktree, "rev-parse", f"{start}^"), "-m", show("%B")], cwd=worktree, env=env,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if made.returncode:
+        raise SystemExit(f"git commit-tree failed in {worktree}: {made.stderr.strip()}")
+    run.git(worktree, "reset", "-q", "--hard", made.stdout.strip())
 
 
 def load_dispatch(recorded_arg, dispatch_arg):
@@ -79,7 +129,12 @@ def replay(recorded_arg, dispatch_arg, skills, claude_cmd, clone_override=None, 
     if not skills.is_dir():
         raise SystemExit(f"--skills {skills} is not a directory")
     folder, recorded, dispatch = load_dispatch(recorded_arg, dispatch_arg)
-    model, effort = agent_header(skills, dispatch["role"])  # before anything is spent
+    # the seeded dispatch copies a Verify dispatch: its start commit, and the Agent call that dispatched it
+    source = dispatch if dispatch_arg != "seeded" else next((d for d in recorded["dispatches"] if d["n"] == dispatch["n"]), None)
+    if source is None:
+        raise SystemExit(f"{recorded['run_id']} has no dispatch {dispatch['n']} for the seeded dispatch to copy")
+    call = recorded_call(folder, recorded, source["prompt"])
+    model, effort = agent_header(skills, dispatch["role"], call)  # before anything is spent
     spec = run.load_specs([recorded["spec"]])[0]
     clone = Path(clone_override) if clone_override else run.HERE / "work" / spec["repo"].split("/")[1]
     if not clone.is_dir():
@@ -88,11 +143,15 @@ def replay(recorded_arg, dispatch_arg, skills, claude_cmd, clone_override=None, 
     started = datetime.now(timezone.utc)
     session_id = str(uuid.uuid4())
     replay_id = f"replay-{started:%Y%m%dT%H%M%S}-{recorded['spec']}-{dispatch_arg}-{session_id[:4]}"
-    run_dir, worktree = run.HERE / "runs" / replay_id, run.HERE / "work" / "replay-w"
+    run_dir = run.HERE / "runs" / replay_id
+    worktree = prompt_worktree(dispatch["prompt"], clone) or run.HERE / "work" / "replay-w"
     run.reset_clone(clone)  # a worktree an earlier Replay left behind
     shutil.rmtree(worktree, ignore_errors=True)  # a folder git no longer lists
-    run.git(clone, "-c", "core.longpaths=true", "worktree", "add", "-q", "--detach", str(worktree), dispatch["start"])
     try:
+        run.git(clone, "branch", run.BASE_BRANCH, recorded["base"])  # the base the prompt names; reset_clone deletes it after
+        run.git(clone, "-c", "core.longpaths=true", "worktree", "add", "-q", "--detach", str(worktree), source["start"])
+        if dispatch_arg == "seeded":
+            seeded_commit(worktree, source["start"], dispatch["hunk"]["patch"])  # before anything is spent
         run_dir.mkdir(parents=True)
         (run_dir / "mcp.json").write_text(json.dumps(run.mcp_config(spec, worktree), indent=2), encoding="utf-8")
         (run_dir / "settings.json").write_text(json.dumps(run.run_settings(worktree, run_dir), indent=2), encoding="utf-8")
@@ -129,7 +188,9 @@ def replay(recorded_arg, dispatch_arg, skills, claude_cmd, clone_override=None, 
                "passed": reason is None, "reason": reason, "cost": cost,
                "recorded_cost": dispatch["cost"]["cost_usd"] if dispatch["cost"] else None, "judge_cost": judge_cost, "judge_timed_out": judge_timed_out,
                "limit_values": len(usage_share.read_values(usage)), "limit_share": usage_share.share([usage]),
-               "agent": (init or {}).get("agent"), "model": model, "effort": effort, "verdict": got, "raised": raised, "report": report}
+               "agent": (init or {}).get("agent"), "model": model, "effort": effort,
+               "model_source": "call" if call.get("model") else "agent file", "effort_source": "call" if call.get("effort") else "agent file",
+               "worktree": str(worktree), "verdict": got, "raised": raised, "report": report}
         (run_dir / "result.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
         return out
     finally:
