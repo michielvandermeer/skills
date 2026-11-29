@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-29: Reviews flag surplus tests
+A Review now reports a test that repeats another test's proof, a case that belongs in a Theory row or a catalog test, and a test of code with no branch. A Spec names the tests to add, one per behaviour. Before, a Review could only ask for more tests, and mvdmio-suite grew to 25,500 of them.
+
 ## 2026-11-21: Grilling drops the Subject line
 A grilling session no longer opens with `Subject: functional (correct me if not)` and no longer sorts itself as functional or technical. Every session asks about goals and behaviour first and moves into technical detail once the goal is clear. Before, every round 1 carried a label you had to check, and it was never once corrected.
 
