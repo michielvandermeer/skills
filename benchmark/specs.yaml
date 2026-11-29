@@ -64,4 +64,36 @@ specs:
     tests:
       - 'dotnet test HealthCheck/test/mvdmio.HealthCheck.Tests.Unit/mvdmio.HealthCheck.Tests.Unit.csproj --nologo'
 
+  # The two Specs for the Recorded runs (ADR-0086), picked by pick_specs.py --since 2026-11-26: the run nearest the median
+  # shape and the run nearest the 90th percentile. Both drive the browser through the target's own script, so neither
+  # names an MCP server.
+  - id: spec-1828
+    issue: 1828
+    category: recorded, median shape
+    base: 5ff94d5793b4aa8a4452012b86b6ca34ca0ade15
+    landing: ce3ee41a234abd2f632b6b942e3db1cb1013eb60
+    landing_lines: 82
+    build:
+      - 'dotnet build Commonplace/src/mvdmio.Commonplace.Web/mvdmio.Commonplace.Web.csproj --nologo -v q -m:2'
+    tests:
+      - 'dotnet test Commonplace/test/mvdmio.Commonplace.Tests.Integration/mvdmio.Commonplace.Tests.Integration.csproj --filter "FullyQualifiedName~ReminderGroups" --nologo'
+
+  - id: spec-1903
+    issue: 1903
+    category: recorded, 90th-percentile shape
+    base: 49beeca688035d36a8c8c6b35fd1c73c44c039c2
+    landing: 7d3cc5cb0a8a8daca91df71ee2ad1cdee1346bdc
+    landing_lines: 199
+    build:
+      - 'dotnet build Commonplace/src/mvdmio.Commonplace.Web/mvdmio.Commonplace.Web.csproj --nologo -v q -m:2'
+      - 'dotnet build HealthCheck/src/mvdmio.HealthCheck.Web/mvdmio.HealthCheck.Web.csproj --nologo -v q -m:2'
+      - 'dotnet build Sales/src/mvdmio.Sales.Web/mvdmio.Sales.Web.csproj --nologo -v q -m:2'
+      - 'dotnet build Statistics/src/mvdmio.Statistics.Web/mvdmio.Statistics.Web.csproj --nologo -v q -m:2'
+    tests:
+      - 'dotnet test Libraries/test/mvdmio.ASP.Tests.Integration/mvdmio.ASP.Tests.Integration.csproj --filter "FullyQualifiedName~IdentityMenu" --nologo'
+      - 'dotnet test Commonplace/test/mvdmio.Commonplace.Tests.Integration/mvdmio.Commonplace.Tests.Integration.csproj --filter "FullyQualifiedName~AdminLogsWebTests" --nologo'
+      - 'dotnet test HealthCheck/test/mvdmio.HealthCheck.Tests.Integration/mvdmio.HealthCheck.Tests.Integration.csproj --filter "FullyQualifiedName~AdminJobsWebTests" --nologo'
+      - 'dotnet test Sales/test/mvdmio.Sales.Tests.Integration/mvdmio.Sales.Tests.Integration.csproj --filter "FullyQualifiedName~IdentityMenuWebTests" --nologo'
+      - 'dotnet test Statistics/test/mvdmio.Statistics.Tests.Integration/mvdmio.Statistics.Tests.Integration.csproj --filter "FullyQualifiedName~AdminLogsWebTests" --nologo'
+
 # A fifth Spec goes here, with a different category. Copy a block above and fill every field.

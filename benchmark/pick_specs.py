@@ -4,7 +4,7 @@ mvdmio-suite, runs first recorded from --since on. A run that did not land is no
 Prints one line per run: its Issue, Steps, Iterations, test runs and browser commands. Steps are
 recount_compaction.run_steps; Iterations are the run's Verifier dispatches, a reduced verify after the rebase included
 (a run with none counts its Reviewer dispatches, and at least 1); test runs and browser commands are the Verifiers' Bash
-calls matching metrics.TEST_RE and tool calls whose name contains playwright. Then the median shape and the 90th-percentile shape over the
+calls matching metrics.TEST_RE and the tool calls compaction_logs.drives_browser accepts. Then the median shape and the 90th-percentile shape over the
 four counts, and the run nearest each. The distance is the sum over the four counts of the gap to the target value, each
 gap divided by that count's median across all runs (a median of 0 divides by 1); the smallest distance wins and a tie
 goes to the earlier run. A run with no browser command is skipped for the pick, and so is the run already picked for the

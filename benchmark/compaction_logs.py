@@ -24,6 +24,7 @@ USAGE_FIELDS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cac
 LANDING_RE = re.compile(r"git commit")  # also matches git commit-tree
 CLOSES_RE = re.compile(r"Closes #(\d+)")
 RUN_SLUG_RE = re.compile(r"\.agents/runs/([^/]+)/")  # a run's slug, as a path of its logs names it
+BROWSER_RE = re.compile(r"(verify-browser\.m?js|playwright-cli|agent-browser|npx\s+playwright)\s+[a-z]")
 CHANGE_TOOLS = ("Edit", "Write", "MultiEdit")
 STATUS_RE = re.compile(r"(?im)^\W*status\W*\s*[:=]\s*\W*([a-z_-]+)")
 
@@ -71,12 +72,20 @@ def _slug(path):
     return found.group(1) if found else None
 
 
+def drives_browser(block):
+    """Whether one tool_use block is a browser command: a tool whose name contains playwright (any case), or a Bash call
+    that runs a browser driver with a subcommand, such as mvdmio-suite's .agents/scripts/verify-browser.mjs click."""
+    if "playwright" in (block.get("name") or "").lower():
+        return True
+    return block.get("name") == "Bash" and bool(BROWSER_RE.search((block.get("input") or {}).get("command") or ""))
+
+
 def _tool_facts(block, facts):
     """Fold one tool_use block into facts: the last landing command's issue, a Halt record write, the last handback message,
     the run slug of the first path naming one, the test runs and browser commands, and the Reads each compaction still waiting
     for a change sees."""
     tool_input = block.get("input") or {}
-    facts["browser"] += "playwright" in (block.get("name") or "").lower()
+    facts["browser"] += drives_browser(block)
     path = tool_input.get("file_path") or ""
     facts["slug"] = facts["slug"] or _slug(path)
     if block.get("name") == "Read":
@@ -104,7 +113,7 @@ def read_log(path, until):
     field, and a <synthetic> record is skipped. facts holds cwd (the first one recorded), landed (the issue number of
     the last landing command, else None), halt_record (a Halt record was written) and report (the message of the last
     SubagentHandback call, else the text blocks of the last message id); the report is read here and only counted later.
-    facts also holds tests (Bash calls matching metrics.TEST_RE), browser (tool calls whose name contains playwright, any case),
+    facts also holds tests (Bash calls matching metrics.TEST_RE), browser (tool calls drives_browser accepts),
     slug (the run slug of the first path naming .agents/runs/<slug>/, else None) and compactions, one per
     compact_boundary record in order: before (its preTokens), place (the turns seen before it, so the first turn after it
     is turns[place]), files (basenames the host restored after it), reads (basenames Read before the next Edit, Write or

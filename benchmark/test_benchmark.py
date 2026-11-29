@@ -403,7 +403,7 @@ class RunnerTests(unittest.TestCase):
             path.write_text("defaults:\n  repo: o/r\nspecs:\n  - id: a\n    base: TODO\n", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 run.load_specs(path=path)
-        self.assertEqual(len(run.load_specs()), 4)
+        self.assertEqual(len(run.load_specs()), 6)
 
     def test_a_skills_commit_without_benchmark_mode_is_refused(self):
         with self.assertRaises(SystemExit):
@@ -1670,6 +1670,15 @@ class PickSpecsTests(unittest.TestCase):
         self.assertEqual(counts(runs["s-b"]), {
             "implementer1": (1, 1), "implementer2": (0, 0), "implementer3": (0, 0), "implementer4": (0, 0),
             "reviewer1": (1, 1), "reviewer2": (1, 1), "verifier1": (2, 3), "verifier2": (2, 3)})
+
+    def test_a_bash_call_that_runs_a_browser_driver_is_a_browser_command(self):
+        bash = lambda command: compaction_logs.drives_browser({"name": "Bash", "input": {"command": command}})
+        self.assertTrue(bash("env PATH=/x .agents/scripts/verify-browser.mjs click --session s --role button"))
+        self.assertTrue(bash("playwright-cli goto http://localhost:1"))
+        self.assertFalse(bash('pgrep -af "verify-browser|headless"'))  # names the driver, runs no subcommand
+        self.assertFalse(bash("dotnet test A.csproj"))
+        self.assertTrue(compaction_logs.drives_browser({"name": "mcp__Playwright__browser_click", "input": {}}))
+        self.assertFalse(compaction_logs.drives_browser({"name": "Read", "input": {"file_path": "verify-browser.mjs click"}}))
 
     def test_a_start_commit_that_cannot_be_resolved_prints_unresolved_and_the_pick_goes_on(self):
         self.assertIsNone(compaction_logs.landing_parent(self.norepo, 103))  # no repo
