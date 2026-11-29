@@ -196,7 +196,20 @@ A behaviour gets a test on each path where it fails or reaches an edge, beside i
 - A limit or range with no test at its edge: zero, empty, the maximum, one past it.
 - An error-path test that asserts only that something threw, not which error the user sees.
 
-**Fix:** add one test per error branch and per edge the code handles, each asserting the exact error or result the user meets there.
+**Fix:** cover each error branch and each edge the code handles once, at one seam, as a row of one Theory where only the input differs. Each asserts the exact error or result the user meets there.
+
+## One test per behaviour
+
+A behaviour is proven once, at the highest seam that reaches it. A second test that fails on the same bug adds a place to edit on every change and proves nothing more. An agent asked for tests writes one per layer, per surface, and per input.
+
+**In a diff:**
+- A new test that fails on the same bug as an existing test, or as another test of the diff: the same rule driven through a second layer or surface, or a sibling that differs only in an entity name or a literal.
+- Cases added one test at a time where one Theory or one test over the family's catalog would hold them.
+- Theory rows that take the same branch of the code under test.
+- A test of code with no branch or computation: a plain store-and-read, a default, a constant.
+- More test cases than the change's size explains, measured by the repo's test budget where it has one.
+
+**Fix:** keep the one test at the highest seam and delete its twins. Merge sibling cases into rows. Move a per-member repeat into the family's catalog test. Delete the test of branchless code.
 
 ## Prove it works
 
