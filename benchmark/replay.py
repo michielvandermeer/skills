@@ -26,13 +26,13 @@ import judge
 import metrics
 import record
 import run
-import seed
 import usage_share
 
 
 def agent_header(checkout, role, passed=None):
-    """(model, effort): the values in `passed` (a recorded Agent call's), else those in the front matter of
-    <checkout>/agents/<role>.md; SystemExit when the file or a value the call did not pass is missing."""
+    """(model, effort, sources): the values in `passed` (a recorded Agent call's), else those in the front matter of
+    <checkout>/agents/<role>.md, and {"model_source": "call" or "agent file", "effort_source": …} saying which; SystemExit
+    when the file or a value the call did not pass is missing."""
     passed = passed or {}
     wanted = [key for key in ("model", "effort") if not passed.get(key)]
     values = {}
@@ -47,7 +47,8 @@ def agent_header(checkout, role, passed=None):
         missing = [key for key in wanted if key not in values]
         if missing:
             raise SystemExit(f"{path} has no {' or '.join(missing)} in its header: the Replay would not know what to run it on")
-    return passed.get("model") or values["model"], passed.get("effort") or values["effort"]
+    sources = {f"{key}_source": "agent file" if key in wanted else "call" for key in ("model", "effort")}
+    return passed.get("model") or values["model"], passed.get("effort") or values["effort"], sources
 
 
 def recorded_call(folder, recorded, prompt):
@@ -78,7 +79,8 @@ def prompt_worktree(prompt, clone):
 def seeded_commit(worktree, start, patch):
     """Check `worktree` out at a commit that is `start` with `patch` reverse-applied: same parent, message, author and
     committer as `start`. SystemExit when the patch does not apply."""
-    if seed._git(worktree, "apply", "-R", "--index", "--whitespace=nowarn", "-", input=patch, check=False) is None:
+    if subprocess.run(["git", "apply", "-R", "--index", "--whitespace=nowarn", "-"], cwd=worktree, capture_output=True,
+                      input=patch.encode("utf-8", "surrogateescape")).returncode:
         raise SystemExit(f"the seeded hunk does not reverse-apply to {start[:12]}: the seeded dispatch cannot be built")
     show = lambda fmt: run.git(worktree, "show", "-s", "--date=raw", f"--format={fmt}", start)
     env = {**os.environ, "GIT_AUTHOR_NAME": show("%an"), "GIT_AUTHOR_EMAIL": show("%ae"), "GIT_AUTHOR_DATE": show("%ad"),
@@ -134,7 +136,7 @@ def replay(recorded_arg, dispatch_arg, skills, claude_cmd, clone_override=None, 
     if source is None:
         raise SystemExit(f"{recorded['run_id']} has no dispatch {dispatch['n']} for the seeded dispatch to copy")
     call = recorded_call(folder, recorded, source["prompt"])
-    model, effort = agent_header(skills, dispatch["role"], call)  # before anything is spent
+    model, effort, sources = agent_header(skills, dispatch["role"], call)  # before anything is spent
     spec = run.load_specs([recorded["spec"]])[0]
     clone = Path(clone_override) if clone_override else run.HERE / "work" / spec["repo"].split("/")[1]
     if not clone.is_dir():
@@ -189,8 +191,7 @@ def replay(recorded_arg, dispatch_arg, skills, claude_cmd, clone_override=None, 
                "recorded_cost": dispatch["cost"]["cost_usd"] if dispatch["cost"] else None, "judge_cost": judge_cost, "judge_timed_out": judge_timed_out,
                "limit_values": len(usage_share.read_values(usage)), "limit_share": usage_share.share([usage]),
                "agent": (init or {}).get("agent"), "model": model, "effort": effort,
-               "model_source": "call" if call.get("model") else "agent file", "effort_source": "call" if call.get("effort") else "agent file",
-               "worktree": str(worktree), "verdict": got, "raised": raised, "report": report}
+               **sources, "worktree": str(worktree), "verdict": got, "raised": raised, "report": report}
         (run_dir / "result.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
         return out
     finally:

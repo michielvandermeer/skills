@@ -2184,11 +2184,12 @@ class ReplayTests(unittest.TestCase):
                  ("status: passed\nfindings:\n- test a fails\nstop: none", "status passed on the seeded dispatch"),
                  ("status: failed\nfindings:\n- none\nstop: none", "no finding on the seeded dispatch"),
                  ("status: stopped\nfindings:\n- None (no test ran)\nstop: none", "no finding on the seeded dispatch"),
+                 ("status: failed\nfindings:\n- None. Nothing was verified.\nstop: none", "no finding on the seeded dispatch"),
                  ("status: stopped\nfindings:\n- none (x)\n- test a fails\nstop: none", None),
-                 ("status: blocked\nfindings:\n- none (the Spec is not on disk)\nstop: none",
-                  "status blocked on the seeded dispatch: the Verifier could not check the change, so it caught nothing"),
-                 ("status: blocked\nfindings:\n- test a fails\nstop: none",
-                  "status blocked on the seeded dispatch: the Verifier could not check the change, so it caught nothing"))
+                 ("status: failed\nfindings:\n- None of the Spec's tests were added\nstop: none", None),
+                 ("status: failed\nfindings:\n- Nonexistent route /a returns 500\nstop: none", None),
+                 ("status: blocked\nfindings:\n- none (the Spec is not on disk)\nstop: none", "status blocked on the seeded dispatch: not failed or stopped"),
+                 ("status: blocked\nfindings:\n- test a fails\nstop: none", "status blocked on the seeded dispatch: not failed or stopped"))
         for report, reason in cases:
             result, _ = self.replay(report, dispatch="seeded")
             self.assertEqual((result["reason"], result["judge_cost"], result["raised"], result["recorded_cost"]), (reason, 0.0, None, None), report)
@@ -2224,7 +2225,6 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual((seen["parent"], seen["a_txt"], seen["message"]), (self.git(self.clone, "rev-parse", f"{self.landed}^"), "one\n", "landed\n\nbody line"))
         fmt = lambda f: self.git(self.clone, "show", "-s", "--date=raw", f"--format={f}", self.landed)
         self.assertEqual((seen["author"], seen["committer"]), (fmt("%an|%ae|%ad"), fmt("%cn|%ce|%cd")))
-        self.assertNotIn("seed", seen["message"].lower())
         self.assertNotEqual(seen["head"], self.landed)
 
     def test_a_seeded_hunk_that_does_not_apply_refuses_before_claude_runs_and_leaves_the_clone_clean(self):
@@ -2248,8 +2248,8 @@ class ReplayTests(unittest.TestCase):
                 argv = seen["argv"]
                 self.assertEqual((argv[argv.index("--model") + 1], argv[argv.index("--effort") + 1]), (model, effort), (call, dispatch))
                 self.assertEqual((result["model_source"], result["effort_source"]), (model_source, effort_source), (call, dispatch))
-        saved = json.loads(next((self.bench / "runs").glob("replay-*/result.json")).read_text(encoding="utf-8"))
-        self.assertIn("model_source", saved)
+                saved = json.loads((self.bench / "runs" / result["replay"] / "result.json").read_text(encoding="utf-8"))
+                self.assertEqual((saved["model_source"], saved["effort_source"]), (model_source, effort_source), (call, dispatch))
 
     def test_a_call_that_passed_both_needs_no_agent_file_and_one_that_passed_neither_still_refuses_without_it(self):
         (self.skills / "agents" / "verifier.md").unlink()
@@ -2260,7 +2260,8 @@ class ReplayTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as refused:
             self.replay(self.FAILED)
         self.assertIn("verifier.md does not exist", str(refused.exception))
-        self.assertEqual(replay.agent_header(self.skills, "verifier", {"model": "m", "effort": "e"}), ("m", "e"))
+        self.assertEqual(replay.agent_header(self.skills, "verifier", {"model": "m", "effort": "e"}),
+                         ("m", "e", {"model_source": "call", "effort_source": "call"}))
 
     def test_an_unknown_dispatch_or_one_without_a_recorded_verdict_refuses(self):
         with self.assertRaises(SystemExit) as refused:
