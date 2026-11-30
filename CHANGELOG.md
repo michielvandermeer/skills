@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-30: Cheaper Verifier in /implement
+The Verifier now starts each app once and runs all its Verification steps from one script, and it reads the diff and the Verify skill in parts. On two recorded runs an `/implement` run cost about 15% less at list price, with the same build, test, and Verify results. Before, the Verifier polled background launches and reread whole files, and it was the most expensive role in a run.
+
 ## 2026-11-29: Verification steps and Implementation steps
 A Spec now lists its checks as Verification steps under How to Verify It, and `/implement` calls each slice of a Spec an Implementation step, as in `Implementation step 2/3 — <title>: done`. A Spec that still says How to Check It runs and validates as before. Before, "Hand check" read as a check a person had to do by hand, and "Step" meant both a slice of the Spec and an action in a check.
 

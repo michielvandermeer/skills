@@ -10,12 +10,12 @@ Measured by `measure.py`: Replays of the Verifier and Reviewer dispatches of the
 ## Hillclimb 2026-11-29
 
 Started from: #80. Target: 30% below the baseline. Minimum Attempts: 10. Deadline: none. Spend limit: $300 list price in all, of which ~$75 is held back for the final check (both Specs in full, 3 runs per side), so Attempts stop at $225.
-Spent: $171.24 — rewritten after each measurement.
+Spent: $243.31 in all: $171.24 on the baseline, the sensitivity check and the Attempts, $72.07 on the final check.
 Baseline: $13.68 ($13.32–$14.28, 3 runs), work 21 Replays, errors 5. Split: main $2.34, implementer $2.41, planner $1.41 (all at recorded cost), verifier $6.31, reviewer $1.22 (replayed). Already failing (guard): spec-1903 Reviewer dispatch 3 misses its recorded "Hard violation … `!`" finding in 3 of 3 Replays; the spec-1828 Verifier (dispatch 4) reports `failed` on a real test gap in 1 of 3. The guard is judged dispatch by dispatch against these. No weekly-limit share: the status line does not run under `claude -p` (0 values written), so the share-to-dollars ratio #80 asks for cannot be stated; the cap is in list-price dollars only.
 Harness fix before the baseline (`dc4eba8`): the first baseline attempt showed the Replay worktree at the wrong path with no `bench-run` branch, seeded Replays that blocked in seconds yet passed, and Reviewer Replays on Opus where the recorded call passed Sonnet. Fixed and the baseline measured again; the first attempt's $10.99 and a $1.56 smoke Replay are in the total.
 Sensitivity check: a Reviewer told to read every `.agents/refs/` and `.agents/skills/` file in full and `git log -15 -p`, Reviewer Replays only, 3 runs per side: $12.07 ($12.01–$12.17) against $23.33 ($23.02–$24.11) — separated. It cost $41, more than planned.
 Tests: `python3 -B benchmark/test_benchmark.py`, 226 tests, all pass. Already failing: none.
-Result: — written in step 7.
+Result: $10.82 against $12.76 on `master` eb75d85 (−15%), both Specs in full, 3 runs per side, alternating: spec-1828 $3.88 ($3.71–$4.00) against $4.31 ($4.09–$7.22), spec-1903 $6.94 ($6.06–$7.19) against $8.45 ($7.54–$8.69). Verifier $4.16 → $3.16 a run, Reviewer $0.96 → $0.82, the rest within $0.20. `compare.py` calls it no measurable difference: 3 runs per side is under its minimum of 5, and the spec-1828 ranges overlap. Quality held: 6 of 6 valid on both sides, build, tests and Verifier passed in all 12, no guard trips, no regressions flagged. Target and minimum not met: 2 Attempts, not 10, and −15% against the 30% target, because the spend limit allowed no more Attempts. Report: `benchmark/results/compare-eb75d85973c1-e3c6d94e9941.md`.
 
 | # | Idea | Change | Before | After | Tests | Verdict | Note |
 |---|------|--------|--------|-------|-------|---------|------|
