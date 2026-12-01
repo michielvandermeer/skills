@@ -16,7 +16,7 @@ rg -n -C2 '(TODO|FIXME|HACK|XXX|NOTE)' <file>   # notes near the target
 rg -l '<symbol>' --glob '*test*'                # tests that encode the edge cases
 ```
 
-On GitHub, read each pull request with `gh pr view <number> --comments`, reviews included. Read the ADRs under `docs/adr/` and the changelog entries from the same weeks. A test added in the same commit often names the case the code guards.
+On GitHub, read each pull request with `gh pr view <number> --json title,body,comments,reviews`; off a terminal, `--comments` prints only the comments. Read the ADRs under `docs/adr/` and the changelog entries from the same weeks. A test added in the same commit often names the case the code guards.
 
 ## Tracker
 

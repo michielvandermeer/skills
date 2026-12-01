@@ -32,7 +32,9 @@ Suggest one: GitHub Issues when the remote is on GitHub and `gh` is signed in; J
 
 Then ask, in one round, for every setting the chosen template's `## Settings` section lists. For a tracker with no template, ask the user to describe how it does each operation the templates name.
 
-Done: the tracker and every setting are known.
+For GitHub when `git remote -v` lists no remote at all, the same round asks for the repository URL. Run `git init` if the folder is no repository, then `git remote add origin <url>`. The step is done when `gh repo view` prints the repository; when it cannot, stop and name what is missing. A repo whose existing remote is not on GitHub keeps this step's behaviour above, and no second remote is added.
+
+Done: the tracker and every setting are known, and for GitHub the remote is known.
 
 ## 3. Draft and show
 

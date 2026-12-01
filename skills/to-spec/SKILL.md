@@ -104,7 +104,7 @@ A list of testing decisions that were made. Include:
 - A description of what makes a good test (only test external behavior, not implementation details)
 - Every element, class, attribute, or output a test reads is one the repo's testing documents allow, such as the text or state of the element under test or a hook they list. mvdmio-suite #775 asked tests to read the `button` and `primary` classes and `data-assistant-open`; its run dropped those assertions.
 - For a bug, the test that fails on today's code
-- The tests to add, each named by the behaviour it proves and the seam it drives: one per behaviour no existing test fails on. A rule that reaches several apps or surfaces gets one test over that family, in place of one list of cases per member.
+- The tests to add, each named by the behaviour it proves and the seam it drives, with one line on what it catches and what it misses: one per behaviour no existing test fails on. A rule that reaches several apps or surfaces gets one test over that family, in place of one list of cases per member.
 - Prior art for the tests (i.e. similar types of tests in the codebase)
 
 ## Stop Rules

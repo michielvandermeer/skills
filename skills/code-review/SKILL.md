@@ -43,7 +43,7 @@ Issues live in the repo's **Tracker**: carry out each operation on one — file,
 
 ### 3. Identify the standards sources
 
-Anything in the repo that documents how code should be written. Check `.agents/refs/` first — the canonical spot for these — but also pick up root-level docs like `CODING_STANDARDS.md` or `CONTRIBUTING.md` if the repo has them there instead.
+Search the whole repo for every document whose purpose is to say how code should be written, judged from its name and headings. Check `.agents/refs/` first — the canonical spot for these. Always include `CODING_STANDARDS.md` and `CONTRIBUTING.md` when they exist.
 
 On top of whatever the repo documents, the Standards axis always carries the **design principles** in [PRINCIPLES.md](PRINCIPLES.md) in this skill's directory, which apply even when a repo documents nothing. Two rules bind them:
 
