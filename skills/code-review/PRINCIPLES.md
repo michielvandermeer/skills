@@ -137,7 +137,7 @@ When concurrent actors might write the same file, key, branch, or object, first 
 
 ## Fix root causes
 
-Fix a bug where it starts, not where it shows. A guard that stops the crash leaves the fault in place.
+Fix a bug where it starts, not where it shows. A guard is a fix only when the state it guards against is legitimate. A guard against a state that should never exist hides the bug, so the fix goes where that state is produced.
 
 **In a diff:**
 - A null check, try/catch, default, or retry added at the crash site, while the bad value still arrives.
@@ -146,7 +146,7 @@ Fix a bug where it starts, not where it shows. A guard that stops the crash leav
 - A restart bug patched in code when stale persisted state is the cause.
 - A bug fix with no test that reproduces the original failure.
 
-**Fix:** trace the bad value back to its origin, correct it there, and remove the guard. A workaround that needs a paragraph of justification means the code should change. Search for the same pattern and fix every instance. For restart bugs, validate persisted state when it loads. Add a test that fails without the fix.
+**Fix:** ask whether the state the guard handles can legitimately occur. When it should never exist, trace the bad value back to its origin, correct it there, and remove the guard. When it can occur, such as an empty list from a user with no items, leave the guard alone. A workaround that needs a paragraph of justification means the code should change. Search for the same pattern and fix every instance. For restart bugs, validate persisted state when it loads. Add a test that fails without the fix.
 
 ## Encode lessons in structure
 
@@ -162,7 +162,7 @@ A rule that matters belongs in code that enforces it. A comment restating the ru
 
 ## Test behavior, not implementation
 
-A test calls the code the way its users do and asserts the exact result they see, at the level it acted. Setup may reach lower. The assertion stays at the interface the test drove. A tautological test passes whether or not the code under test is correct, and proves nothing: one that would pass if every imported function returned `undefined` is tautological.
+A test calls the code the way its users do and asserts the exact result they see, at the level it acted. Setup may reach lower. The assertion stays at the interface the test drove. Judge each test against two edits. Break the behaviour: a test that still passes is tautological and proves nothing, such as one that would pass if every imported function returned `undefined`. Change only the internals: a test that fails is tied to the implementation. Keep a test that catches the first edit and survives the second.
 
 **In a diff:**
 - Loose assertions: `toBeDefined`, `toBeTruthy`, `not.toThrow`, `toBeGreaterThan(0)`.
@@ -172,8 +172,9 @@ A test calls the code the way its users do and asserts the exact result they see
 - Assertions on data the test built itself, with no call to the subject.
 - A mock or stub of the unit the test claims to test.
 - An assertion below the level the test acted at: an HTTP request checked by querying the database, a public method checked by reading a private field.
+- An assertion on an internal detail the user never sees, such as how many times a private helper ran or in what order.
 
-**Fix:** call the subject with one concrete input and assert the literal output or effect. Rewrite a tautological test until breaking the subject turns it red. Assert through the interface the test acted on: after a `POST`, read back with a `GET`. Where the effect has no read path at that level, such as an email sent, assert the payload the boundary double received. For a mock, assert the payload it received. For an absence, also assert the presence on another input. Pin a constant only when its value is a documented promise to users, and name that promise.
+**Fix:** call the subject with one concrete input and assert the literal output or effect. Rewrite a tautological test until breaking the subject turns it red. Rewrite a test that fails when only the internals change to assert the result the user sees. Assert through the interface the test acted on: after a `POST`, read back with a `GET`. Where the effect has no read path at that level, such as an email sent, assert the payload the boundary double received. For a mock, assert the payload it received. For an absence, also assert the presence on another input. Pin a constant only when its value is a documented promise to users, and name that promise.
 
 ## Deterministic tests
 

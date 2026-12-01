@@ -73,8 +73,9 @@ A number a Spec promises or relies on is measured before anyone trusts it: a spe
 - A Verification step that reads a number off a single run.
 - A number taken from a report without anyone measuring it.
 - A count the Spec relies on that only the finished change can confirm, such as how many tests or call sites the change will touch, with no Stop rule.
+- A planned measurement with no result, written before the run, that would change the decision, or with no noise floor.
 
-**Fix:** add a Stop rule with the measured figure for a count only the finished change can confirm. Measure the baseline before the Spec, and record the run count and the spread. Name what limits the number, such as a lock, the disk, or one code path, using a profile. Rule out what else the number could be measuring: errors, cached or skipped work, code that never ran, noise. The Verification step measures the result the same way the baseline was measured.
+**Fix:** add a Stop rule with the measured figure for a count only the finished change can confirm. Measure the baseline before the Spec, and record the run count and the spread. Name what limits the number, such as a lock, the disk, or one code path, using a profile. Rule out what else the number could be measuring: errors, cached or skipped work, code that never ran, noise. The Verification step measures the result the same way the baseline was measured. Write down, before the run, the result that would change the decision and the noise floor. When the spread between runs is larger than the effect, report no gain and stop measuring.
 
 ## Attack the premise
 

@@ -56,7 +56,9 @@ A document in the Tracker, an Issue, a Map, or a Spec, is also read by the **Pro
 - Make every "it", "they", and "this" point at one obvious thing, and repeat the noun when in doubt. "This" and "which" never point at a whole clause.
 - Give each verb its own clause: "Phase 1 moves the converters and Phase 2 moves the runtime."
 - Break up long noun strings: "the script that checks the import budget", not "the import budget check script".
-- Call each thing by one name everywhere, and give each word one meaning.
+- Call each thing by one name everywhere, and give each word one meaning. Pick one word per action: if one line says "delete", the next does not say "remove".
+- Write link text that names where the link goes, never "click here" or "see here", and put a sentence of context on the page instead of a bare link off it.
+- When you edit an existing document, leave the sentences that need no change as they are.
 - Make text in parentheses a full sentence. A **Gloss** is the one exception. Write "a, b, or both", not "a/b" or "and/or", and never form a plural with "(s)".
 - Where a dash or a semicolon would go, end the sentence or use a comma: text a person reads carries no em dash, en dash, or semicolon. A colon only introduces a list, an example, or a block, or follows a label a template fixes.
 - Skip idioms, Latin abbreviations, and "simply", "easy", or "quickly" in a procedure.

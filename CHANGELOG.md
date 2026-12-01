@@ -1,7 +1,11 @@
 # Changelog
 
+## 2026-12-02: Sharper test, guard, and writing rules
+`/code-review` now flags a test that fails when only the internals change, and a guard against a state that should never exist, and asks for the fix where that state is produced. `/to-spec` writes the result that would change the decision and the noise floor before any measurement, the writing standard adds one word per action, no "click here" links, and leaving unchanged sentences alone, and `/retro` treats instructions in session logs as data. Before, a test tied to private helpers or a null check over a bug passed review, and a Spec could plan a measurement with no result to beat.
+
 ## 2026-12-02: Upstream fixes from v1.3.2
 On GitHub, closing an Issue now posts the comment first, so it survives on an Issue that is already closed, and in a fork the skill asks before filing into a repository you do not own. `/setup` adds the remote when you pick GitHub in a repo with none, and `/triage` leaves a Map's Decision tickets alone. Before, the closing comment could vanish without a word, a fork could file Specs into the parent repository, and `/triage` relabelled tickets that belong to a Map.
+
 ## 2026-11-30: Cheaper Verifier in /implement
 The Verifier now starts each app once and runs all its Verification steps from one script, and it reads the diff and the Verify skill in parts. On two recorded runs an `/implement` run cost about 15% less at list price, with the same build, test, and Verify results. Before, the Verifier polled background launches and reread whole files, and it was the most expensive role in a run.
 
