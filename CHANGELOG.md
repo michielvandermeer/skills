@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-03: Specs are tried before writing
+Before a Spec is written, the Validator now tries on a clean copy of the default branch what the Spec says is already so: setup conditions and results marked `(already true)`, Stop rule figures, and claims about outside services, using only free calls and test modes. It corrects a wrong figure or name, asks you about any other failed check before the Spec reaches its Issue, and records each result in Further Notes, so writing a Spec takes longer. Before, a check or figure the default branch already contradicted surfaced only when an `/implement` run halted or came back to you, after you had paid for the building.
+
 ## 2026-12-02: Sharper test, guard, and writing rules
 `/code-review` now flags a test that fails when only the internals change, and a guard against a state that should never exist, and asks for the fix where that state is produced. `/to-spec` writes the result that would change the decision and the noise floor before any measurement, the writing standard adds one word per action, no "click here" links, and leaving unchanged sentences alone, and `/retro` treats instructions in session logs as data. Before, a test tied to private helpers or a null check over a bug passed review, and a Spec could plan a measurement with no result to beat.
 

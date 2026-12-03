@@ -67,7 +67,7 @@ Merging the ADRs that record one decision at different times into a single ADR t
 _Avoid_: squash, consolidate, supersede
 
 **Verification step**:
-One check in a **Spec**'s How to Verify It section: what someone does on the running product, and what they should then see, written so a QA tester could follow it. The **Verifier** runs every Verification step in each **Iteration** of an implement run. A Spec where nothing changes for a person has none, and says so. Always written in full, never shortened to "step", so it stays apart from an **Implementation step**.
+One check in a **Spec**'s How to Verify It section: what someone does on the running product, and what they should then see, written so a QA tester could follow it. Each of its setup conditions and expected results carries a mark: `(changes)`, it does not hold today and holds once the work lands, or `(already true)`, it should hold today. The **Validator** writes the marks and tries the `(already true)` ones before the Spec is written. The **Verifier** and `/implement` do not read them. The Verifier runs every Verification step in each **Iteration** of an implement run. A Spec where nothing changes for a person has none, and says so. Always written in full, never shortened to "step", so it stays apart from an **Implementation step**.
 _Avoid_: Hand check, acceptance check, acceptance criterion, test case, manual test, QA script
 
 **Stop rule**:
@@ -276,7 +276,7 @@ The sub-agent (`skills:climber`) that writes one **Attempt** of a **Hillclimb**.
 _Avoid_: attempt agent, hillclimber, worker
 
 **Validator**:
-The sub-agent (`skills:validator`) that checks a Spec `/to-spec` has just drafted. It works from the draft's path, corrects facts in that file, and returns the report of corrections and open questions; `/to-spec` then writes the corrected Spec to its Issue in one update.
+The sub-agent (`skills:validator`) that checks a Spec `/to-spec` has just drafted. It works from the draft's path, corrects facts in that file, and tries on a clean copy of the default branch everything the Spec says is already so: each `(already true)` part of a **Verification step**, each **Stop rule** figure, and each claim about an outside service. It records each result in Further Notes and returns the report of corrections, failed checks, and open questions. A **failed check** is a tried part that does not hold and that no fact corrects, or a Stop rule limit the default branch already breaks. A person decides it, and a fresh Validator checks the rewritten draft. `/to-spec` writes the corrected Spec to its Issue in one update once a report names no failed check.
 _Avoid_: spec checker, spec reviewer, linter
 
 **Cold reader**:

@@ -222,7 +222,7 @@ Other skills read these as steps of their own. You cannot type them, and the age
 | `grilling` | Grill the user relentlessly, round by round, about a plan or design. |
 | `technical-writing` | The house standard for every sentence a person reads: document type, sentence rules, and the AI tells to cut. |
 | `to-spec` | Turn the conversation into a Spec and write it to the Issue the session started from, or to a new Issue. `/triage`, `/grill-with-docs`, `/wayfinder`, and `/prototype` end with it. |
-| `validate-spec` | Check a new Spec against this repo's template rules and codebase, and fix stale references in place. The Validator runs it for `/to-spec`. |
+| `validate-spec` | Check a new Spec against this repo's template rules and codebase, fix stale references in place, and try on a clean copy of the default branch what the Spec says is already so. A failed check goes to you before the Spec is written. The Validator runs it for `/to-spec`. |
 
 ## Credits
 

@@ -7,7 +7,7 @@
 - `grill-rounds` asks the questions as a numbered set separated by `---`, lettering options only on a closed choice, and waits.
 - `grill-docs` writes `CONTEXT.md` before the next round, and `docs/adr/NNNN-slug.md` when a decision passes the ADR tests.
 - `grill-explorer` sends every question about the code to a `skills:explorer` agent instead of asking the user.
-- `grill-spec` ends a confirmed change in a Spec on `.agents/issues/<slug>.md`, status `ready-for-agent`, in one commit with the docs, after a `skills:cold-reader` explain-back and then a `skills:validator` check.
+- `grill-spec` ends a confirmed change in a Spec on `.agents/issues/<slug>.md`, status `ready-for-agent`, in one commit with the docs, after a `skills:cold-reader` explain-back and then a `skills:validator` check that tries what the Spec calls already true. A failed check is asked as one more round, and the Spec is written only after a fresh Validator names none.
 - `grill-no-change` ends without a Spec, closing the starting Issue as not planned.
 
 ## How to get to it (user POV)
@@ -26,9 +26,9 @@ Preconditions:
 - **Start.** Run `verify.py turn <run> "/skills:grill-with-docs <plan>"`. The final message is round 1: a `## Round 1` heading, then questions numbered `Q1..Qn` separated by `---` lines, with lettered options only on a closed choice.
 - **Answer rounds.** Run `verify.py turn <run> "Q1: yes, Q2: b"` with the answer a user would give, "yes" for an unlettered question and a letter for a lettered one, one turn per round. After each turn, `scratch-NN.txt` shows `CONTEXT.md` once a term has settled.
 - **Read-back.** When no question is left, the final message is a read-back asking whether understanding is shared. Run `verify.py turn <run> "yes"`.
-- **Spec.** After the `yes`, the session drafts the Spec. The transcript shows a `skills:cold-reader` dispatch whose whole prompt is the draft's absolute path, then a `skills:validator` dispatch, and the final message shows the **Cold reader** list above the Validator's report.
+- **Spec.** After the `yes`, the session drafts the Spec. The transcript shows a `skills:cold-reader` dispatch whose whole prompt is the draft's absolute path, then a `skills:validator` dispatch, and the final message shows the **Cold reader** list above the Validator's report. When that report names a failed check, the same message asks a round with one question per failed check and gives the draft's path, the Issue file does not yet say `ready-for-agent`, and nothing is committed. Answer with `verify.py turn <run> "Q<n>: ..."`. The transcript then shows a fresh `skills:validator` dispatch with the same two paths and no second `skills:cold-reader` dispatch.
 - **Outside check.** Read the Spec in `.agents/issues/<slug>.md`. Every sentence about the close-options decision states the option answered in the session, and none allows the other. Judge it against that answer in the transcript, not against the Cold reader list.
-- **Proof.** The scratch repo has one commit staging, by name, `CONTEXT.md`, any ADR, and `.agents/issues/<slug>.md` with `Status: ready-for-agent` and the Spec's sections. The summary shows a `skills:cold-reader` dispatch before a `skills:validator` dispatch, and no `/retro` run.
+- **Proof.** The scratch repo has one commit staging, by name, `CONTEXT.md`, any ADR, and `.agents/issues/<slug>.md` with `Status: ready-for-agent` and the Spec's sections. Each setup condition and expected result in How to Verify It is marked `(changes)` or `(already true)`. When the Spec had a part to try, Further Notes holds a `Tried <date> on <branch> at <commit>:` block with no `failed` line, and `git worktree list` in the scratch repo shows no `validate-` copy. The summary shows a `skills:cold-reader` dispatch before a `skills:validator` dispatch, and no `/retro` run.
 - **No change.** In another run, answer the read-back with a plan that drops the work. No Spec is written; the final message says why.
 
 ## Gotchas
