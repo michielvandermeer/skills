@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04: Base-red tests are checked once
+When a test already fails on the base branch, a later Verify of the same `/implement` run, resumes included, now reuses the earlier check as long as the failure message is the same and nothing the test reads has changed there, and any doubt still means a fresh check. The final report names the commit checked and the failure message for each such test, and a reused result also names the Verify that checked it. Before, every later Verify built the base branch and ran the test there again, which slowed landing.
+
 ## 2026-12-04: Prune agent docs by experiment
 The new `/maintenance-prune-agent-docs` cuts agent-facing lines that restate the code, turns rules a linter setting can enforce into that setting, and, after you approve its plan and spending cap, reruns recently closed Issues with less documentation and deletes what did not help, keeping files your sessions often use. `/doctor`, `/retro`, and `/learn-habits` are now `/maintenance-doctor`, `/maintenance-retro`, and `/maintenance-learn-habits`, the old names no longer work, and `/maintenance-retro` files fixes that need new code as `needs-grilling`. Before, nothing showed which agent text earned its place, the upkeep skills were hard to find, and those fixes waited in triage.
 

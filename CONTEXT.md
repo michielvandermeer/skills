@@ -322,8 +322,12 @@ _Avoid_: master, main, default branch, trunk
 The one commit an implement run leaves on the **Base branch** when it lands: the whole run's change, named after what it does, carrying the Issue's closing reference. It replaces every commit the run made along the way — the Spec copy, the plan, each **Implementation step**'s, and each Iteration's — so none of those stays on the Base branch, and it holds no run folder.
 _Avoid_: squash commit, land commit, cleanup commit, merge commit
 
+**Base check**:
+How the **Verifier** settles whether a test that fails on the run's branch fails on the **Base branch** too, at a commit its report names. A **real check** runs the test there. A later Verify of the same implement run may instead **reuse** an earlier real check, running nothing on the Base branch.
+_Avoid_: base re-run, base re-check
+
 **Green**:
-Zero failures in the **Verifier**'s run of the whole test suite, measured against the **Base branch**: a failure that also fails on the Base branch at the merge-base is a Deviation to report, not the run's to fix, and does not block landing. A test that passes on the Verifier's one re-run is a flake, reported the same way.
+Zero failures in the **Verifier**'s run of the whole test suite, measured against the **Base branch**: a failure that also fails on the Base branch at the merge-base is a Deviation to report, not the run's to fix, and does not block landing. A later Verify of the same run reuses an earlier **Base check** of a failing test when it fails with the same message and nothing it reads changed on the Base branch since the commit checked; any doubt means a **real check**. A test that passes on the Verifier's one re-run is a flake, reported the same way.
 _Avoid_: passing, all tests pass, mostly green
 
 **Deviation**:

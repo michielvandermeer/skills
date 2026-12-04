@@ -120,15 +120,17 @@ Review passes when its complete report has no Hard violation. Tell the user `Ite
 
 #### Verify
 
-Dispatch a fresh `skills:verifier` with a prompt of paths: the run worktree's absolute path, as the only directory it works in, the Spec, `<base>`, the Spec's Testing Decisions section when it has one, `<scratch>`, and the report format below.
+Dispatch a fresh `skills:verifier` with a prompt of paths: the run worktree's absolute path, as the only directory it works in, the Spec, `<base>`, the Spec's Testing Decisions section when it has one, `<scratch>`, the deviations reported so far, verbatim, when there are any, and the report format below. Leave it to the Verifier's own rule whether a test those deviations call red on `<base>` is checked there again.
 
 ```
 status: passed | failed | stopped | blocked
-deviations: <failures red on <base> too, tests that passed only on a re-run, Verification steps skipped with what they need — or "none">
+deviations: <failures red on <base> too, each as `red on base too: <test's full name, the failing row when parameterised>, checked on <commit the check ran on>, "<first line of the assertion or exception seen there>"`, with `, reused from <Verify>` after a reused one; tests that passed only on a re-run; Verification steps skipped with what they need — or "none">
 findings:
 - <one line per Spec requirement missing, partial, or wrong; scope the Spec did not ask for; a red test; a Verification step that failed twice — or "none">
 stop: none | one bullet per broken Stop rule: the rule word for word, the count measured, and how it was measured
 ```
+
+Before you hold its deviations, put the name of this Verify before each `red on base too:` entry that has no `reused from`: `Iteration <N> Verify: red on base too: …`, or, for a [reduced Verify](#4-land-the-branch), `reduced Verify <n>: red on base too: …`, with reduced Verifies counted from 1 in dispatch order and a retry keeping its number. A name an earlier entry already carries, as one from a Halt record can after a resume, stays with that earlier Verify: give this one the first free number from 2, as in `Iteration 1 Verify (2)`. The named entry is the one later dispatches, the final report, and the Halt record carry, and the name a later `reused from` gives.
 
 Tell the user `Iteration <N>/3 — verify: passed`, or `Iteration <N>/3 — verify: <count> findings`, or `Iteration <N>/3 — verify: stopped on a Stop rule`. `passed` goes to step 4. `failed` starts the next Iteration at Implement. `stopped` **halts** the run at once: no retry, no further Iteration, no land ([Halting](#halting)). A Verify with `stop: none` is silent about Stop rules: neither the user lines nor the final report mention them.
 
@@ -138,7 +140,7 @@ An Iteration 3 that ends on a Hard violation or a Verify finding **halts** the r
 
 A `blocked` report, a failed structural check, or any result that is not the report — a question, a progress note, a pause to wait on a background run — earns exactly one retry, for the Planner, each Implementer, the Verifier, and the Review alike, and the retry is not a new Iteration. The retry runs `git reset --hard && git clean -fd` in the run's worktree, then dispatches a fresh agent of the same type with the same prompt, appending a test or environment failure in its own words, or that the previous run returned something other than the report. Commits the failed agent made survive that reset. The Review changes no code, so its retry skips the reset: it runs `/code-review` again with the same fixed point and the same things told to it. A second failure **halts** the run.
 
-Carry every deviations line that is not `none`, verbatim, into later dispatches and the final report.
+Carry every deviations line that is not `none` into later dispatches and the final report, oldest first, verbatim apart from the Verify names [Verify](#verify) adds.
 
 ### 4. Land the branch
 
