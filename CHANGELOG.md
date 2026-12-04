@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04: Specs can target another repository
+When a Spec's whole change belongs in another repository on your machine, `/to-spec` now names it on a `Repository:` line, and `/implement`, started from the Issue's repository as usual, claims the Issue there, then builds, lands, and pushes in the other repository under that repository's rules. The run's last lines say when the Issue stays open, which with the local Tracker is every time, and a Tracker ref set up before this change needs a **Closing reference from another repository** line before the commit can close it. Before, `/implement` had no path for this: it found nothing to commit where it started and halted although the work was finished.
+
 ## 2026-12-04: Base-red tests are checked once
 When a test already fails on the base branch, a later Verify of the same `/implement` run, resumes included, now reuses the earlier check as long as the failure message is the same and nothing the test reads has changed there, and any doubt still means a fresh check. The final report names the commit checked and the failure message for each such test, and a reused result also names the Verify that checked it. Before, every later Verify built the base branch and ran the test there again, which slowed landing.
 

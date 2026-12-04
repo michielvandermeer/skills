@@ -24,6 +24,7 @@ An Issue is one file, `.agents/issues/<slug>.md`, its slug kebab-case from its t
 - **Close as done**: delete the file, its attachments folder, and a Map's folder with it, in the commit that finishes the work. Remove its slug from every other Issue's `Blocked by:` line.
 - **Close as not planned**: delete the file and its attachments folder in the session's commit. The session's summary says why.
 - **Closing reference**: the landing commit closes the Issue as done above. The message carries nothing.
+- **Closing reference from another repository**: none. A commit there cannot touch the Issue's file, so the Issue stays open until someone closes it as done here.
 
 ## Statuses
 

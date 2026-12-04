@@ -85,6 +85,8 @@ This list of user stories should be extremely extensive and cover all aspects of
 
 ## Implementation Decisions
 
+When the settled design puts the whole change in one other repository, the **Target repository**, the first line under this heading is `Repository: <path>`, relative to the root of the Issue's own repository, such as `Repository: ../billing`. Any other Spec has no such line, one whose change spans both repositories included.
+
 A list of implementation decisions that were made. This can include:
 
 - The modules that will be built/modified
@@ -99,7 +101,7 @@ Hold every decision to step 2's width: the smallest change that does the work, a
 
 Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
 
-Exception: a prototype folder at `.agents/prototypes/<slug>/` is named, not inlined. A snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape) may still be inlined within the relevant decision — trim to the decision-rich parts.
+Exception: the `Repository:` line above, and a prototype folder at `.agents/prototypes/<slug>/`, which is named, not inlined. A snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape) may still be inlined within the relevant decision — trim to the decision-rich parts.
 
 ## Testing Decisions
 

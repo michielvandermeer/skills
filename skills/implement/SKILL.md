@@ -30,6 +30,8 @@ The argument is an Issue reference — normally an Issue in `ready-for-agent` �
 
 When this session already drives the run for `<slug>` and a sub-agent it dispatched for that run has not reported yet, this invocation is a repeat and the run is still going: say so, and keep waiting for that report. A repeat claims, resets, and dispatches nothing ([ADR-0064](../../docs/adr/0064-a-repeated-implement-command-waits-for-its-run.md)).
 
+When the Implementation Decisions of the Issue's body, or of the description, open with a `Repository:` line, read [Target repository](#target-repository) now. It checks that path before anything below happens, and moves the run to that checkout.
+
 `<base>` is the **base branch**: `git branch --show-current` in the original directory when this command starts, read again on a resume. The run branches from it, is reviewed and verified against it, and lands back on it ([ADR-0055](../../docs/adr/0055-a-run-lands-on-the-branch-it-started-from.md)). If it is empty, **halt** — HEAD is detached. The main checkout's working tree is the user's and stays as you found it until step 4.
 
 An Issue blocked by another Issue waits on it: while the blocker is open, stop before anything else and say it lands first — unless `<base>` already holds the blocker's closing reference, found as the Tracker ref says ([ADR-0047](../../docs/adr/0047-a-wayfinder-map-ends-in-one-or-more-specs.md)).
@@ -48,7 +50,7 @@ Find worktrees with `git worktree list` (or the host's equivalent). The **run wo
 
 The session must work *inside* the run worktree for the rest of the run — creating a worktree alone is not enough. Run every command from there as a **plain** command: every argument spelled out. A host that isolates the session in its worktree refuses a command it cannot prove stays inside, such as one with a `cd` or `git -C`, a shell variable, `$(…)`, or a heredoc, and says how to split it. Every file the session reads, edits, or writes goes through the host's file tools, addressed by an absolute path under the worktree; a repo-relative path, such as a Footprint entry, is joined to the worktree's path, and a file in another repository, named by absolute path, is the one exception. Scope every search to the worktree, and name it in every sub-agent prompt as the only directory the agent works in. On a host whose shell starts every command in the original directory, resolve the worktree's absolute path once with `pwd` inside it and begin every command with `cd <that path> &&`. An `/implement` prompt that explicitly waives the worktree takes the branch in [Worktree waived](#worktree-waived) instead.
 
-Before leaving this step, when `.agents/runs/<slug>/spec.md` is missing, write **the Spec** to it — the Issue's title as an H1 and its body, or the description as the argument gave it — and nothing else, then commit it as `spec: <slug>`. Every commit a run makes runs the repo's hooks, and no commit passes `--no-verify`: a repo whose hook would refuse run bookkeeping exempts `.agents/runs/` in the hook itself. A refused `spec:` commit halts the run before the Planner ([Halting](#halting)); the resume's reset deletes the uncommitted copy, so this step writes it fresh from the Issue, a first write and not a rewrite. The commit keeps the copy through a resume's reset. From here on every sub-agent reads that copy. A run never rewrites it and a resume never builds from the Issue's body, which it uses only for the comparison in **Resume lines** below, so a changed Spec is built by deleting the run's branch and worktree and running `/implement` again.
+Before leaving this step, when `.agents/runs/<slug>/spec.md` is missing, write **the Spec** to it — the Issue's title as an H1 and its body, or the description as the argument gave it — and nothing else, then commit it as `spec: <slug>`. Every commit a run makes runs the repo's hooks, and no commit passes `--no-verify`: a repo whose hook would refuse run bookkeeping exempts `.agents/runs/` in the hook itself. A refused `spec:` commit halts the run before the Planner ([Halting](#halting)); the resume's reset deletes the uncommitted copy, so this step writes it fresh from the Issue, a first write and not a rewrite. The commit keeps the copy through a resume's reset. From here on every sub-agent reads that copy. A run never rewrites it and a resume never builds from the Issue's body, which it reads only for a [Target repository](#target-repository)'s line and the comparison in **Resume lines** below, so a changed Spec is built by deleting the run's branch and worktree and running `/implement` again.
 
 `<precheck>` is the repo's **Pre-review check**: the command on the line that starts `Pre-review check:` in `AGENTS.md` or `CLAUDE.md`, with `<base>` filled in. Without that line there is none, and every step below that names it skips it.
 
@@ -190,9 +192,49 @@ In benchmark mode every outward write is a **no-op**: the claim in step 1 and th
 
 The run folder lives at `.agents/runs/<slug>/` in the checkout, and there is nothing to enter, exit, or remove. The "run worktree" path every sub-agent is told is the checkout's own absolute path. Step 1 skips opening a worktree. Step 4 drops the return-to-original-directory step and `git worktree remove`: rebase on the branch, build `<landing>` there, check out `<base>` yourself, then fast-forward to `<landing>`. That merge is done when it succeeds, `<scratch>` is deleted, and the branch is deleted as item 5 says. When it errors, `<base>` moved: check out the branch, go through items 1 to 3 of step 4 again, check out `<base>` yourself, and retry the merge. A run in flight is branch `<slug>`, or `.agents/runs/<slug>/` in this checkout.
 
+## Target repository
+
+A **Target repository** holds a Spec's whole change when the Issue's own repository does not ([ADR-0028](../../docs/adr/0028-implement-claims-its-issue-and-pushes-only-what-lands.md)). The Spec names it on the first non-blank line under `## Implementation Decisions`, as `Repository: <path>`, with `<path>` the rest of the line, trimmed. Read that line from the Issue's body, or the description, on every start and resume: it locates the run folder, so the Spec copy is not consulted for it. A first line that starts otherwise means no Target repository, and the rest of this section does not apply.
+
+**Check the path.** Resolve `<path>` against the root of the original directory's repository, and hold what `git rev-parse --path-format=absolute --git-common-dir` prints in the original directory. When the path is a directory, move the session's working directory there, so the checks run as plain commands. A host that refuses the move **halts** the run, saying so. A shell that only returns to the original directory after each command has not refused it: begin every command meant for the Target repository with `cd <that directory> &&` until the run worktree's path takes over. All four must hold:
+
+- the path exists
+- it is a git repository: `git rev-parse --show-toplevel` there prints `<checkout>`, the root of its working tree
+- `git rev-parse --path-format=absolute --git-common-dir` there differs from the held one, so a second clone passes and a worktree of the Issue's own repository does not
+- `git branch --show-current` there prints a branch; empty is a detached HEAD
+
+A failed check **halts**, naming `<path>` as the line writes it and the failed check. For a path that does not exist, say both that it does not exist and that it is not a git repository. This halt commits nothing and writes no Halt record.
+
+**Then, in this order:**
+
+1. Hold the branch the last check printed as `<base>`.
+2. Check blockers. The Tracker says in the original directory whether a blocker is open. The search for its closing reference reads `<checkout>`'s `<base>`, for either form the Tracker ref gives: same repository or another.
+3. Return the session to the original directory and claim the Issue.
+4. Move the session back to `<checkout>`.
+
+[Step 1](#1-enter-the-worktree) then goes on from its worktree search.
+
+**What moves.** From then on `<checkout>` stands in for the original directory in every step, a resume and [Worktree waived](#worktree-waived) included: `<base>`, the worktree and in-flight detection, the land's return and `git merge --ff-only <landing>`, and the push. `<precheck>`, `<standards>`, the no-push line, the commit style, and every other repo rule you follow, a Changelog rule included, come from the files on disk in the Target repository. The `AGENTS.md` or `CLAUDE.md` lines your context loaded from the original directory do not stand in for them. Use a host tool that creates a worktree only when it creates it in the Target repository; otherwise take the `git worktree add` fallback. The Issue's own repository gets no commit and no working-tree change.
+
+**What stays** is the Tracker: the Issue read, the claim, the closing reference, and whether a blocker is open. Read the Tracker ref, and a local Issue file, from the original directory by absolute path. A Tracker command that takes the repository from the working directory, such as `gh`, names the Issue's repository from the ref's Settings (`--repo <owner>/<repo>`). Without it, a resume's body read fetches the Target repository's Issue of the same number.
+
+**The landing commit** differs from [The landing commit](#the-landing-commit) in three ways:
+
+- **Subject**: where the Issue's reference, as written in its own repository, would name another Issue in the Target repository, as GitHub's bare `#<n>` does, write `<owner>/<repo>#<n>`.
+- **Body**: the closing reference is the Tracker ref's form for a commit in another repository. When the ref gives none, the message carries no closing reference; the same-repository form never stands in.
+- **Local Markdown Tracker**: the commit leaves the Issue file alone, so the branch-delete check excludes the run folder only.
+
+**Last lines.** Besides what [the push](#the-push) puts in them, the run's last lines name `<checkout>`'s path. For each of these that holds, they also say the Issue stays open and why:
+
+- Nothing was pushed, or the push failed. With no remote or no `origin` to push to, name the Issue for the user to close by hand.
+- The ref gives no closing reference for a commit in another repository, which on the local Markdown Tracker is every run, pushed or not. Name the Issue for the user to close by hand.
+- On a GitHub Tracker, with a closing reference in the message: either the branch `<base>` pushes to is not the Target repository's default branch, or `git ls-remote --symref <remote> HEAD` on the push's remote cannot read that default. Say GitHub closes the Issue only when the landing commit reaches the default branch.
+
 ## Work in another repository
 
 The worktree, the review diff, the land, and the push cover this repository only. Work a Spec puts in another repository goes on a branch named `<slug>` there, committed by the Implementer that did it and never pushed; the final report names the repository, the branch, and what sits on it.
+
+A Spec with a `Repository:` line takes [Target repository](#target-repository) for the work in the repository that line names. In its run, "this repository" is the Target repository, and "another repository" is any repository other than the Target repository and the Issue's own.
 
 ## Halting
 

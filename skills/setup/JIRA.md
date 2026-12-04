@@ -28,6 +28,7 @@ Issues live as Jira issues in one Jira project. Use the Jira MCP tools this sess
 - **Close as done**: comment, then run the Done transition.
 - **Close as not planned**: comment why, then run the not-planned transition.
 - **Closing reference**: with smart commits on, a `<KEY>-123 #<done>` line in the landing commit's message, the Done transition's name in lower case with hyphens for spaces. Jira runs the transition when that commit is pushed. A blocker has landed on a branch when `git log <branch> --grep "<KEY>-123 #"` finds a commit. With smart commits off, there is no closing reference.
+- **Closing reference from another repository**: the same smart-commit line, from any repository Jira is connected to. With smart commits off, there is none.
 
 ## Statuses
 

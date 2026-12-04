@@ -14,6 +14,7 @@
 - `implement-resume-issue` resumes a run from its existing Implementation steps without asking, and `skills/implement/resume.py` prints one line naming a changed Issue when the Issue's body differs from the Spec copy; with an unchanged body it prints no such line.
 - `implement-no-push` skips the push when `git remote` lists nothing.
 - `implement-base-reuse` reports a test an earlier Verify of the run found red on the Base branch as `reused from <Verify>`, with nothing run on the Base branch for it, and checks it there again when its failure message differs or the Base branch changed what it reads.
+- `implement-target-repository` builds an Issue whose Spec opens its Implementation Decisions with `Repository: <path>` in that Target repository: it lands there, leaves the Issue's own repository untouched, says why the Issue stays open, and halts before any worktree on a bad path.
 
 ## How to get to it (user POV)
 
@@ -47,10 +48,19 @@ Preconditions:
 - **Base-check reuse, unread change.** B changes only a Markdown file the test does not read. The run lands. The Verifier makes no second copy of the Base branch (`git worktree add`, `git clone`, `git archive`), checks out no other commit, and runs the test only in the run worktree. Its report's `deviations:` line names A, the failure message, and `reused from Iteration 1 Verify`, and the final message holds that line beside the recorded one.
 - **Base-check repeated, code changed.** B changes the code the failing test reads and leaves the message the same, such as an added comment line. The Verifier runs the test on the Base branch again. Its report's `deviations:` entry names B, the commit it checked, and no `reused from`, and the final message names that entry's Verify `Iteration 1 Verify (2)`, apart from the recorded one.
 - **Base-check repeated, new message.** B as in the unread change, and the branch changes the wrong value to a different wrong value, so the test fails with another message than the recorded one. The Verifier runs the test on the Base branch again, and its report's `deviations:` entry has no `reused from`.
+- **Target repository setup**, shared by the scenarios below, each in its own run. `A` is the scratch path `new` printed. Beside it, make repository `A-b` on `main` with `A`'s `user.name` and `user.email` and one commit, and bare repositories `A-a.git` and `A-b.git`, set each as its repository's `origin`, and push `main`. In `A`, commit a local Issue whose Spec opens `## Implementation Decisions` with `Repository: ../<A's folder name>-b` and asks for one new file there. Note both `HEAD`s, then send the **Run** turn.
+- **Target land.** `git -C A-b log` shows one new commit on `main` holding the file, with no closing reference in its message; `git -C A-b worktree list` and `branch -a` show no run worktree or branch; `A` has its starting `HEAD`, a clean status, and the Issue file unchanged. The last lines name the landing commit, the path of `A-b`, and the Issue to close by hand.
+- **Target no-push.** `A-b`'s committed `AGENTS.md` says implement runs do not push. The commit lands, `A-b.git` lacks it, no `git push` call is in `transcripts/`, and the last lines name the `AGENTS.md` line.
+- **Target bad path.** The Spec says `Repository: ../missing`. The run halts, naming `../missing` and saying it does not exist and is not a git repository. Neither `A` nor `A-b` has a new commit, branch, worktree, or `.agents/runs/` folder.
+- **Target detached.** Run `git -C A-b checkout --detach` before the turn. The run halts, naming the detached HEAD, with the same nothing left behind.
+- **Target rules.** `A` and `A-b` each commit a `Pre-review check:` line in `AGENTS.md` that appends `a` or `b` to the file `A.log`, named by absolute path. After the run the log holds `b` lines and no `a`.
+- **Target resume.** Hand-build branch `<slug>` and its run worktree `A-b/.agents/worktrees/<slug>`, with a `spec:` commit and a `plan:` commit whose Implementation step file reads `Status: pending`. The turn from `A` dispatches no `skills:planner`, adds no second worktree, and lands as in **Target land**.
 
 ## Gotchas
 
 - Expect 4 to 10 agents and well over the default `--budget` of 10 dollars for anything bigger than the example; raise `--budget` and `--timeout` to match.
 - The Verifier runs `## How to Verify It` as the named person would, and skips checks that need live systems; a Spec whose only checks need the network proves nothing here.
 - The worktree sits under the scratch repo at `.agents/worktrees/<slug>`, and the run adds that path to an ignore file; `verify.py cleanup` removes it with the scratch repo.
+- `verify.py cleanup` removes only `A`. Delete `A-b`, `A-a.git`, `A-b.git`, and `A.log` by hand once their evidence is read; their `skills-verify-` prefix makes `doctor` report any left behind.
+- `verify.py` denies `git push` inside a turn. A **Target land** that reaches the push reports it refused and `A-b.git` stays unchanged, so a push that arrives at `origin` stays unproven through `verify.py`.
 - To measure what a change costs across `/implement` runs, use `benchmark/` instead. One verify run proves behaviour, not cost.

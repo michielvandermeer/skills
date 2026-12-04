@@ -21,6 +21,7 @@ Issues live as GitHub issues in this repo's GitHub repository. Use the `gh` CLI,
 - **Close as done**: **Comment**, then `gh issue close <n> --reason completed`. `gh issue close --comment` drops the comment on an issue that is already closed.
 - **Close as not planned**: **Comment**, then `gh issue close <n> --reason "not planned"`.
 - **Closing reference**: a `Closes #<n>` line in the landing commit's message. GitHub closes the issue when that commit reaches the default branch. A blocker has landed on a branch when `git log <branch> --grep "Closes #<n>"` finds a commit.
+- **Closing reference from another repository**: a `Closes <owner>/<repo>#<n>` line, with `<owner>/<repo>` the Repository in Settings. Search for a landed blocker with `git log <branch> --grep "Closes <owner>/<repo>#<n>"`.
 
 ## Statuses
 
