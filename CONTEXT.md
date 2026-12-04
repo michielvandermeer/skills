@@ -115,7 +115,7 @@ A repo's own documents on how its code should be written — found by a search o
 _Avoid_: style guide, conventions, coding-standards.md
 
 **Standards health**:
-The `/doctor` pass that brings every **Coding standards** rule to one short line, deleting rules a check enforces, merging duplicates, and dropping stale ones, and reports the word counts before and after.
+The `/maintenance-doctor` pass that brings every **Coding standards** rule to one short line, deleting rules a check enforces, merging duplicates, and dropping stale ones, and reports the word counts before and after.
 _Avoid_: standards audit, standards lint
 
 **Steering file**:
@@ -123,11 +123,11 @@ A file that tells an agent how to work in a repo, apart from its **Coding standa
 _Avoid_: instruction file, agent doc, prompt file
 
 **Steering health**:
-The `/doctor` pass that checks the rules in a repo's own **Steering files**. It merges a rule that repeats another, fixes or drops a path to a file that no longer exists, and settles a contradiction between two rules when an ADR, the code, or a later commit shows which one holds. It reports every contradiction it cannot settle and every path it cannot judge.
+The `/maintenance-doctor` pass that checks the rules in a repo's own **Steering files**. It merges a rule that repeats another, fixes or drops a path to a file that no longer exists, and settles a contradiction between two rules when an ADR, the code, or a later commit shows which one holds. It reports every contradiction it cannot settle and every path it cannot judge.
 _Avoid_: steering audit, agent docs lint, rule check
 
 **Glossary health**:
-The `/doctor` pass that checks every `CONTEXT.md` a repo has. It deletes each entry whose word means the same in any codebase or names how the app is built, each section that is not the intro or `## Language`, and the usage or implementation text inside a kept entry. It reports what it deleted and every entry it was unsure about, which stays.
+The `/maintenance-doctor` pass that checks every `CONTEXT.md` a repo has. It deletes each entry whose word means the same in any codebase or names how the app is built, each section that is not the intro or `## Language`, and the usage or implementation text inside a kept entry. It reports what it deleted and every entry it was unsure about, which stays.
 _Avoid_: glossary audit, glossary lint, context cleanup
 
 **Pre-review check**:
@@ -202,7 +202,7 @@ _Avoid_: option, approach, alternative, candidate
 How deep a Round grills: high on goals, behaviour, and edge cases, low on technology and structure. A session starts high and goes low once the goal is clear enough to judge a candidate option against it. Raised by turning Questions into Declarations, lowered when the user asks for detail. It bottoms out at the functional decisions, which stay Questions however high it goes.
 
 **Grilling profile**:
-One person's **Habits** in one repo, learned only from their grilling sessions in that repo and kept there at `.agents/refs/profiles/<name>.md`, so it travels with git to everyone who works there. The same person may have different Habits in different repos. A grilling session reads every profile in the repo to predict which option each person would pick. A profile changes only when a person types `/learn-habits`.
+One person's **Habits** in one repo, learned only from their grilling sessions in that repo and kept there at `.agents/refs/profiles/<name>.md`, so it travels with git to everyone who works there. The same person may have different Habits in different repos. A grilling session reads every profile in the repo to predict which option each person would pick. A profile changes only when a person types `/maintenance-learn-habits`.
 _Avoid_: user profile, preferences, persona, agent memory
 
 **Habit**:
@@ -214,11 +214,11 @@ A file this git repository contains in its working tree as its own file. Not a c
 _Avoid_: in-scope file, workspace file
 
 **Retrospective**:
-Suggestions for the agent's environment drawn from a **Window** of past sessions, never from one session alone. **High-priority** suggestions for **Owned files** are applied without asking, and a **Structural fix** is filed as an Issue; everything else appears only in the summary, including suggestions for files this repository does not own. You start one by typing `/retro`, usually in a clean session; no skill starts one.
+Suggestions for the agent's environment drawn from a **Window** of past sessions, never from one session alone. **High-priority** suggestions for **Owned files** are applied without asking, and a **Structural fix** is filed as an Issue; everything else appears only in the summary, including suggestions for files this repository does not own. You start one by typing `/maintenance-retro`, usually in a clean session; no skill starts one.
 _Avoid_: postmortem, wrap-up, retro as a meeting
 
 **Window**:
-The past sessions in this repo that one `/retro` or `/learn-habits` run reads, on every host. Named in the argument as free text, such as `past week` or `last 50`; with no argument, the last 100. A `/learn-habits` Window counts only grilling sessions. A `/retro` Window counts every top-level session and must hold at least three.
+The past sessions in this repo that one `/maintenance-retro`, `/maintenance-learn-habits`, or `/maintenance-prune-agent-docs` run reads, on every host. Named in the argument as free text, such as `past week` or `last 50`; with no argument, the last 100. A `/maintenance-learn-habits` Window counts only grilling sessions. A `/maintenance-retro` or `/maintenance-prune-agent-docs` Window counts every top-level session and must hold at least three.
 _Avoid_: range, batch, session list
 
 **Lesson**:
@@ -242,7 +242,7 @@ A change a session made to code, or to a **Verify skill**, that existed before t
 _Avoid_: fix, bugfix, regression
 
 **Structural fix**:
-A change to the shape of a repo's code, wider than one type, that makes the mistake behind a **Correction** impossible to repeat: a boundary, one shared path in place of copies, a module split. It names every other place the corrected pattern still lives, because the next agent copies what it finds. A **Retrospective** files it as an Issue in `needs-triage` rather than applying it, together with any check the lesson needs that takes new code.
+A change to the shape of a repo's code, wider than one type, that makes the mistake behind a **Correction** impossible to repeat: a boundary, one shared path in place of copies, a module split. It names every other place the corrected pattern still lives, because the next agent copies what it finds. A **Retrospective** files it as an Issue in `needs-grilling`, category `enhancement`, rather than applying it, together with any check the lesson needs that takes new code.
 _Avoid_: refactor finding, architecture fix, rearchitecture
 
 ### Execution
@@ -330,7 +330,7 @@ _Avoid_: passing, all tests pass, mostly green
 Anything an **Implementer** or **Verifier** reports that the Driving session carries forward without acting on: a contradiction with the Spec, a change a later **Implementation step** must know about, a failure left red because the Base branch already fails it, a flaky test, a Verification step skipped for what it needs, a missing **Verify skill** among them, or a Verify skill corrected.
 
 **Spec-bound dispatch**:
-A sub-agent whose assignment is a document decided before it was dispatched — a Spec, a research question, an **Attempt**'s idea. Its agent file pins a cheaper model and a fixed effort, which a repo's **Models ref** may override, because the scope of the work was already settled: the **Planner**, the **Implementer**, and the **Verifier** run on Sonnet. Its opposite carries design or review judgement: the **Reviewer** is pinned to the model and effort that judgement needs, while a **Fixer** or a fan-out agent runs at the Driving session's own settings.
+A sub-agent whose assignment is a document decided before it was dispatched — a Spec, a research question, an **Attempt**'s idea. Its agent file pins a cheaper model and a fixed effort, which a repo's **Models ref** may override, because the scope of the work was already settled: the **Planner**, the **Implementer**, and the **Verifier** run on Sonnet. Its opposite carries design or review judgement: the **Reviewer** and the **Judge** are pinned to the model and effort that judgement needs, while a **Fixer** or a fan-out agent runs at the Driving session's own settings.
 _Avoid_: cheap agent, worker, low-tier agent
 
 **Merge risk**:
@@ -348,6 +348,34 @@ _Avoid_: fixture run, golden run, snapshot, trace
 **Replay**:
 One sub-agent dispatch from a **Recorded run**, run again with the same prompt on the same commit, possibly under changed skills. It yields that dispatch's cost and verdict alone, while every other dispatch of the run keeps its recorded figures. A fresh run of the whole Spec is not a Replay.
 _Avoid_: rerun, re-dispatch, playback
+
+**Covered file**:
+A tracked file a `/maintenance-prune-agent-docs` run inventories and sorts: the root `AGENTS.md` or `CLAUDE.md`, a project skill in the host's project skill folder, a **Coding standards** document, or another text document the root file links or names by path. Never an ADR, a `CONTEXT.md`, a global agent file of the host, or a skill a repo ships as a plugin. Distinct from a **Steering file**.
+_Avoid_: pruned file, agent-facing file, target file
+
+**Held file**:
+A **Covered file** or tool configuration that has uncommitted changes when a `/maintenance-prune-agent-docs` run starts. The run neither edits nor deletes it, and its report names it.
+_Avoid_: locked file, dirty file, skipped file
+
+**Instruction set**:
+One of the three selections of a repo's agent-facing text that a `/maintenance-prune-agent-docs` eval builds a task under. A, all text, holds the root `AGENTS.md` or `CLAUDE.md`, the docs it links to, and the project skills; B, domain, drops the project skills; C, minimal, keeps the root file alone. Every `CONTEXT.md` and the **Coding standards** are in all three.
+_Avoid_: arm, variant, ablation, config
+
+**Described task**:
+A `/maintenance-prune-agent-docs` eval task with no shipped commit behind it: when no closed Issue fits, the user names it in their own words, or as an Issue no commit landed. It starts from the commit the run started on, and its **Judge** has no shipped diff or tests to compare against.
+_Avoid_: custom task, manual task, invented task
+
+**Replicate**:
+One fresh headless session that builds one eval task under one **Instruction set**, capped in dollars, in a throwaway repo whose only commit is the task's start tree as that set leaves it. `/maintenance-prune-agent-docs` runs three per task and set. A **Replay** reruns a single sub-agent dispatch of a **Recorded run** instead.
+_Avoid_: trial, sample, run, replay
+
+**Judge**:
+The sub-agent (`skills:judge`, pinned to Opus) that scores one **Replicate** out of 10 and names its failures, from a single stripped file: the task, the Replicate's diff and build and test result, and the diff that shipped the task, which a **Described task** lacks. It never learns the **Instruction set**, sees the other Replicates, or reads the repo.
+_Avoid_: grader, scorer, evaluator, Reviewer
+
+**Usage guard**:
+The rule that a `/maintenance-prune-agent-docs` eval never deletes a file that at least three sessions in the **Window** read or invoked, whatever the scores say.
+_Avoid_: usage floor, keep rule, safety net
 
 **Verify skill**:
 The project skill at `.claude/skills/verify/` in the consuming repo that drives its app the way a user does: launch, doctor, drive, evidence, and cleanup, with a feature map holding one recipe per user-facing feature. Named `verify`, so it replaces Claude Code's bundled `/verify`. In a repo with a `CONTEXT-MAP.md`, each context with a running surface keeps its own under that context's folder. Written and kept current by `/setup verify`; a **Verifier** corrects it only where it steered it wrong.

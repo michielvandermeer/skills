@@ -14,4 +14,4 @@ A rule in a repo's **Coding standards** that starts with `[judgement]` is a **Ju
 
 - `/code-review` carries the marker into the Standards brief, and the Implementer treats a `[judgement]` rule as its own to weigh.
 - A Judgement call left unfixed stays in the review's report. `/code-review` files no Issue, directly or through `/triage`; a person who wants one tracked hands it to `/triage`.
-- A rule `/retro` writes has no marker, so it is hard. A person adds `[judgement]` when a rule should only advise.
+- A rule `/maintenance-retro` writes has no marker, so it is hard. A person adds `[judgement]` when a rule should only advise.

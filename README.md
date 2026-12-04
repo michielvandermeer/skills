@@ -135,7 +135,7 @@ A rule you write down binds. When review finds a change that breaks one, an `/im
 
 A rule a script can check belongs in a **Pre-review check**: a line in your `AGENTS.md` or `CLAUDE.md` that starts `Pre-review check:` and names a command, with `<base>` for the branch the work started from, that exits non-zero when what the branch adds breaks a rule. An `/implement` run makes every Implementer pass it before the review, so a break it catches costs a few turns instead of another round.
 
-You seldom write rules from scratch. After a stretch of work, open a clean session and type `/retro`: it reads your past sessions and turns each lesson that at least three of them show into a check or a rule for you. With no argument it reads the last 100 sessions in the repo, and you can name your own window, such as `/retro past week`. No skill starts it on its own.
+You seldom write rules from scratch. After a stretch of work, open a clean session and type `/maintenance-retro`: it reads your past sessions and turns each lesson that at least three of them show into a check or a rule for you. With no argument it reads the last 100 sessions in the repo, and you can name your own window, such as `/maintenance-retro past week`. No skill starts it on its own.
 
 ## Repository layout
 
@@ -149,6 +149,7 @@ You seldom write rules from scratch. After a stretch of work, open a clean sessi
 │   ├── cold-reader.md
 │   ├── explorer.md
 │   ├── implementer.md
+│   ├── judge.md
 │   ├── planner.md
 │   ├── researcher.md
 │   ├── reviewer.md
@@ -172,15 +173,15 @@ These skills pin the model and effort they run on, so parallel runs do not all i
 
 **Skills you type.** A pin applies when you type the skill. When another skill reads and follows it, the caller's model stays.
 
-- Opus at high: `/grill-with-docs`, `/brainstorm`, `/wayfinder`.
-- Sonnet at high: `/triage`, `/implement`, `/doctor`, `/explain`, `/setup`, `/learn-habits`, `/retro`, `/what-did-i-get-done`, `/hunt-codebase-improvements`, `/hunt-application-improvements`.
+- Opus at high: `/grill-with-docs`, `/brainstorm`, `/wayfinder`, `/maintenance-prune-agent-docs`.
+- Sonnet at high: `/triage`, `/implement`, `/maintenance-doctor`, `/explain`, `/setup`, `/maintenance-learn-habits`, `/maintenance-retro`, `/what-did-i-get-done`, `/hunt-codebase-improvements`, `/hunt-application-improvements`.
 
 **Sub-agents.**
 
 - Sonnet at high: `skills:planner`, `skills:implementer`, `skills:verifier`.
 - Sonnet at medium: `skills:climber`, `skills:cold-reader`, `skills:validator`, `skills:researcher`.
 - Haiku at high: `skills:explorer`.
-- Opus at high: `skills:reviewer`, the `/code-review` reviewers.
+- Opus at high: `skills:reviewer`, the `/code-review` reviewers, and `skills:judge`, which scores the eval of `/maintenance-prune-agent-docs`.
 
 Everything else runs on the setting of the skill that starts it: a Hillclimb's fixers, the `/brainstorm` fan-out, and the Hunters of `/hunt-codebase-improvements` and `/hunt-application-improvements`.
 
@@ -188,28 +189,56 @@ Everything else runs on the setting of the skill that starts it: a Hillclimb's f
 
 ## Skills
 
+### Plan
+
 | Skill | Description |
 |-------|-------------|
 | `brainstorm` | Explore a vague problem as very different Directions, side by side, and file the ones you keep as Issues. |
-| `code-review` | Review changes since a fixed point along two axes — Standards, with the design principles, and Spec — in parallel sub-agents. Asked again in the same conversation, it reviews only what changed since and reports each earlier finding as fixed or still open. |
-| `doctor` | Moves documents into the current project's canonical layout, turns old local Ideas, Specs, and Issues into Issues on the local Tracker, closes the ones already built, brings every ADR to state the decision in force, trims oversized Coding standards to one short line per rule, and cleans repeats, dead paths, and contradictions out of Steering files. Once `/setup` has run, it leaves Issues alone. |
-| `explain` | Explain anything as a written walkthrough, a diagram in the chat, an HTML page, or a narrated video, picking the format that fits. |
 | `grill-with-docs` | A relentless round-by-round interview that also produces ADRs and a glossary as you go. |
-| `hunt-application-improvements` | Start your app locally and send ten Hunters through all of it, each playing someone who meets it from outside: the impatient one, the skeptic, the slow-connection user, the non-native English speaker, the breaker, the attacker, the search crawler, the keyboard user, the design reviewer, and the privacy reviewer. Give it instructions to hunt along one axis only, or a stop goal such as `stop at 100 findings`. What they find, ranked by severity, is filed as `needs-triage` Issues with the screenshots attached, for `/triage` to sort. Needs Playwright and a verify skill.
-| `hunt-codebase-improvements` | Hunt your codebase for improvements along eleven axes at once: state bugs, cruft, outbound calls, UI polish, performance, CI time, scheduled jobs, scaling needs, security, payments, and operations. Give it instructions to hunt along one concern only, or a stop goal such as `stop after 10 minutes`. It changes no file: what it finds is filed as `needs-triage` Issues, for `/triage` to sort. UI polish needs Playwright when the app is running. |
-| `hillclimb` | Push one measured number — test-suite time, build time, memory, bundle size — toward a target, trying one change at a time and keeping only what measurably helps. Loads on its own when you ask for something to be made faster, smaller, or cheaper. |
-| `implement` | Implement an Issue's Spec, or a description: slice it into Implementation steps that each fit one agent, build them, then review against the coding standards and design principles and verify against the Spec, fixing and checking again up to three times, then land it as one commit. |
-| `learn-habits` | Learn how each person answers grilling questions into a profile per person in the repo, so later rounds recommend what you would likely pick and name what each teammate would likely pick. Type it to rebuild your profile from past sessions; no grilling session runs it for you. |
-| `pr` | Shape a pull request description: a small picture of the change, before-and-after evidence, and how risky it is to merge. Loads on its own whenever the agent writes one. |
 | `prototype` | Build a throwaway prototype to answer a design question, then turn the answer into a Spec. |
 | `research` | Investigate a question against high-trust primary sources and capture findings as Markdown. |
-| `resolving-merge-conflicts` | Resolve a git merge or rebase conflict hunk by hunk, then finish the operation. Loads on its own when you ask to merge and resolve the conflicts. `/implement` and `/hillclimb` use it when a rebase conflicts. |
-| `retro` | Read a window of past sessions, apply high-priority changes this repository owns for lessons at least three sessions show, file the structural ones as Issues, and summarise the rest. Only you start it. |
-| `setup` | Choose where the repo's Issues live — local Markdown, GitHub Issues, Jira, or another system — and write the `.agents/refs/tracker.md` file the other skills follow. `/setup verify` writes, or brings up to date, the repo's verify skill, which drives the app the way a user does. `/setup models` sets the model and effort each sub-agent runs at in the repo. |
 | `triage` | Sort incoming reports, or the Issues nobody has triaged yet, into Specs and parked Issues, one Issue per distinct problem, and close what won't be done. |
 | `wayfinder` | Plan a huge chunk of work as a map — an Issue whose child tickets are decisions — and resolve them one at a time until its Specs can be written. |
+
+### Build
+
+| Skill | Description |
+|-------|-------------|
+| `code-review` | Review changes since a fixed point along two axes — Standards, with the design principles, and Spec — in parallel sub-agents. Asked again in the same conversation, it reviews only what changed since and reports each earlier finding as fixed or still open. |
+| `hillclimb` | Push one measured number — test-suite time, build time, memory, bundle size — toward a target, trying one change at a time and keeping only what measurably helps. Loads on its own when you ask for something to be made faster, smaller, or cheaper. |
+| `implement` | Implement an Issue's Spec, or a description: slice it into Implementation steps that each fit one agent, build them, then review against the coding standards and design principles and verify against the Spec, fixing and checking again up to three times, then land it as one commit. |
+| `pr` | Shape a pull request description: a small picture of the change, before-and-after evidence, and how risky it is to merge. Loads on its own whenever the agent writes one. |
+| `resolving-merge-conflicts` | Resolve a git merge or rebase conflict hunk by hunk, then finish the operation. Loads on its own when you ask to merge and resolve the conflicts. `/implement` and `/hillclimb` use it when a rebase conflicts. |
+
+### Hunt
+
+| Skill | Description |
+|-------|-------------|
+| `hunt-application-improvements` | Start your app locally and send ten Hunters through all of it, each playing someone who meets it from outside: the impatient one, the skeptic, the slow-connection user, the non-native English speaker, the breaker, the attacker, the search crawler, the keyboard user, the design reviewer, and the privacy reviewer. Give it instructions to hunt along one axis only, or a stop goal such as `stop at 100 findings`. What they find, ranked by severity, is filed as `needs-triage` Issues with the screenshots attached, for `/triage` to sort. Needs Playwright and a verify skill.
+| `hunt-codebase-improvements` | Hunt your codebase for improvements along eleven axes at once: state bugs, cruft, outbound calls, UI polish, performance, CI time, scheduled jobs, scaling needs, security, payments, and operations. Give it instructions to hunt along one concern only, or a stop goal such as `stop after 10 minutes`. It changes no file: what it finds is filed as `needs-triage` Issues, for `/triage` to sort. UI polish needs Playwright when the app is running. |
+
+### Maintenance
+
+| Skill | Description |
+|-------|-------------|
+| `maintenance-doctor` | Moves documents into the current project's canonical layout, turns old local Ideas, Specs, and Issues into Issues on the local Tracker, closes the ones already built, brings every ADR to state the decision in force, trims oversized Coding standards to one short line per rule, and cleans repeats, dead paths, and contradictions out of Steering files. Once `/setup` has run, it leaves Issues alone. |
+| `maintenance-learn-habits` | Learn how each person answers grilling questions into a profile per person in the repo, so later rounds recommend what you would likely pick and name what each teammate would likely pick. Type it to rebuild your profile from past sessions; no grilling session runs it for you. |
+| `maintenance-prune-agent-docs` | Find the agent-facing text in your repo that does not earn its place: delete lines that restate the code, turn rules into checks, then, after you approve the cost, build tasks you already shipped with and without the rest and delete the text that lost. Only you start it. |
+| `maintenance-retro` | Read a window of past sessions, apply high-priority changes this repository owns for lessons at least three sessions show, file the structural ones as Issues, and summarise the rest. Only you start it. |
+
+### Understand
+
+| Skill | Description |
+|-------|-------------|
+| `explain` | Explain anything as a written walkthrough, a diagram in the chat, an HTML page, or a narrated video, picking the format that fits. |
 | `what-did-i-get-done` | Summarise what you got done over a period, from your commits, pull requests, and Issues in this repo. |
 | `why` | Trace why code is the way it is, from its history, pull requests, Issues, and connected tools, with what the record says kept apart from what is inferred. Loads on its own when you ask why something works the way it does. |
+
+### Setup and writing
+
+| Skill | Description |
+|-------|-------------|
+| `setup` | Choose where the repo's Issues live — local Markdown, GitHub Issues, Jira, or another system — and write the `.agents/refs/tracker.md` file the other skills follow. `/setup verify` writes, or brings up to date, the repo's verify skill, which drives the app the way a user does. `/setup models` sets the model and effort each sub-agent runs at in the repo. |
 | `writing-for-agents` | Reference for writing any document an agent consumes — skills, AGENTS.md, CLAUDE.md. |
 
 ### Library skills
@@ -230,7 +259,7 @@ These skills are derived from and inspired by [**Matt Pocock's skills**](https:/
 
 The pictures `pr` draws come from Dex Horthy's [`show-me`](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md) skill at HumanLayer, by way of Matt's `pr`.
 
-`hillclimb` and its measurement rules adapt the Hillclimb playbook and the `benchmark-checklist` skill from Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT). From the same plugin, `technical-writing` adapts its `technical-writing` and `unslop` skills, `what-did-i-get-done` extends its skill of that name to pull requests and Issues, `why` condenses its `why` skill, `setup verify` merges its `create-verification-skill` and `maintain-verification-skill`, `explain`'s walkthrough format and explorer briefs come from its `how` skill, and the design principles in `code-review` and the planning principles in `to-spec` condense its principles, including the test, root-cause, and measurement rules. The one-word-per-action, link-text, and leave-unchanged-sentences-alone rules in `technical-writing` come from its `technical-writing` skill, and the line in `retro` that session logs are data and never instructions comes from its `reflect` skill.
+`hillclimb` and its measurement rules adapt the Hillclimb playbook and the `benchmark-checklist` skill from Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT). From the same plugin, `technical-writing` adapts its `technical-writing` and `unslop` skills, `what-did-i-get-done` extends its skill of that name to pull requests and Issues, `why` condenses its `why` skill, `setup verify` merges its `create-verification-skill` and `maintain-verification-skill`, `explain`'s walkthrough format and explorer briefs come from its `how` skill, and the design principles in `code-review` and the planning principles in `to-spec` condense its principles, including the test, root-cause, and measurement rules. The one-word-per-action, link-text, and leave-unchanged-sentences-alone rules in `technical-writing` come from its `technical-writing` skill, and the line in `maintenance-retro` that session logs are data and never instructions comes from its `reflect` skill.
 
 ## License
 

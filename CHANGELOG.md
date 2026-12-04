@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04: Prune agent docs by experiment
+The new `/maintenance-prune-agent-docs` cuts agent-facing lines that restate the code, turns rules a linter setting can enforce into that setting, and, after you approve its plan and spending cap, reruns recently closed Issues with less documentation and deletes what did not help, keeping files your sessions often use. `/doctor`, `/retro`, and `/learn-habits` are now `/maintenance-doctor`, `/maintenance-retro`, and `/maintenance-learn-habits`, the old names no longer work, and `/maintenance-retro` files fixes that need new code as `needs-grilling`. Before, nothing showed which agent text earned its place, the upkeep skills were hard to find, and those fixes waited in triage.
+
 ## 2026-12-03: Specs are tried before writing
 Before a Spec is written, the Validator now tries on a clean copy of the default branch what the Spec says is already so: setup conditions and results marked `(already true)`, Stop rule figures, and claims about outside services, using only free calls and test modes. It corrects a wrong figure or name, asks you about any other failed check before the Spec reaches its Issue, and records each result in Further Notes, so writing a Spec takes longer. Before, a check or figure the default branch already contradicted surfaced only when an `/implement` run halted or came back to you, after you had paid for the building.
 

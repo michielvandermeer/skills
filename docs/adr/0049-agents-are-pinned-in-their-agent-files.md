@@ -2,7 +2,7 @@
 
 Each skill you type and each plugin agent sets `model:` and `effort:` in its own header, so a run starts at the setting its work needs and not at your session's most expensive one. Three parallel implement runs on Opus at xhigh burned about 16% of a weekly limit in five hours. Nothing is pinned above `high`.
 
-- **Skills you type**, the ones marked `disable-model-invocation: true` that stay in the slash menu, plus `/implement`, which a `/goal` can also start ([ADR-0067](0067-implement-is-model-invoked-so-a-goal-can-start-it.md)): Opus at high for the interview and design skills (`/grill-with-docs`, `/brainstorm`, `/wayfinder`), Sonnet at high for the rest.
+- **Skills you type**, the ones marked `disable-model-invocation: true` that stay in the slash menu, plus `/implement`, which a `/goal` can also start ([ADR-0067](0067-implement-is-model-invoked-so-a-goal-can-start-it.md)): Opus at high for the interview and design skills (`/grill-with-docs`, `/brainstorm`, `/wayfinder`) and for `/maintenance-prune-agent-docs`, which decides what text a repo loses, Sonnet at high for the rest.
 - **Agents** are pinned as follows:
 
   | Agent | Model | Effort |
@@ -10,13 +10,13 @@ Each skill you type and each plugin agent sets `model:` and `effort:` in its own
   | Planner, Implementer, Verifier | Sonnet | high |
   | Climber, Validator, Cold reader, Researcher | Sonnet | medium |
   | Explorer | Haiku | high |
-  | Reviewer | Opus | high |
+  | Reviewer, Judge | Opus | high |
 
 - **Everything else** runs on the setting of the skill that starts it: a Hillclimb's Fixers, the `/brainstorm` fan-out, and the Hunters of `/hunt-codebase-improvements` and `/hunt-application-improvements`.
 
-A skill's pin lasts for the rest of the turn, so a model-invoked skill that other skills load carries none: it would swap its caller's model. A typed skill that other skills need, such as `/retro`, is followed by path ([ADR-0074](0074-skills-other-skills-follow-are-read-by-path.md)), which skips its pin, so it is pinned for when you type it. A Library skill, which nobody types, carries no pin.
+A skill's pin lasts for the rest of the turn, so a model-invoked skill that other skills load carries none: it would swap its caller's model. A typed skill that other skills need, such as `/maintenance-retro`, is followed by path ([ADR-0074](0074-skills-other-skills-follow-are-read-by-path.md)), which skips its pin, so it is pinned for when you type it. A Library skill, which nobody types, carries no pin.
 
-The Reviewer is Opus because review is the one stage where a stronger model than the author's pays for itself.
+The Reviewer is Opus because review is the one stage where a stronger model than the author's pays for itself. The Judge is Opus for the same reason: it grades what a Sonnet **Replicate** built.
 
 A repo may override an agent's pin in its **Models ref**, `.agents/refs/models.md`, which `/setup models` writes. Each row names an agent's model and effort, and a pointer line in the repo's `CLAUDE.md` or `AGENTS.md` has the session pass them as `model` and `effort` on every dispatch of that agent. A plain `/setup` writes the file with every agent at its pin when it is missing, so the repo's choices sit in one place to edit.
 

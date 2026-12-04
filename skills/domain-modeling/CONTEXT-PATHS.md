@@ -17,7 +17,7 @@ Issues follow the repo's Tracker ref, or [setup/LOCAL.md](../setup/LOCAL.md) whe
 
 ## Picking the context
 
-A document goes to the context that owns the code its work would change. Infer that from the document. When it is unclear, ask; a skill that runs without asking, such as `/doctor`, uses `common`. A Hillclimb folder goes to the context whose code produces the number.
+A document goes to the context that owns the code its work would change. Infer that from the document. When it is unclear, ask; a skill that runs without asking, such as `/maintenance-doctor`, uses `common`. A Hillclimb folder goes to the context whose code produces the number.
 
 ## Finding a document
 

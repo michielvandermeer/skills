@@ -8,4 +8,4 @@ A repo on the local Markdown Tracker keeps its Issues under `.agents/issues/` ([
 
 ## Consequences
 
-- In a repo with no Tracker ref, `/doctor` moves an existing `.scratch/<slug>/` tracker into `.agents/issues/` and turns each feature's `PRD.md` into an Issue carrying a Spec. Nothing reads `.scratch/`.
+- In a repo with no Tracker ref, `/maintenance-doctor` moves an existing `.scratch/<slug>/` tracker into `.agents/issues/` and turns each feature's `PRD.md` into an Issue carrying a Spec. Nothing reads `.scratch/`.

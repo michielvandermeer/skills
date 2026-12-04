@@ -1,5 +1,5 @@
 ---
-name: learn-habits
+name: maintenance-learn-habits
 description: Rebuild a person's Grilling profile from the Habits in their past grilling sessions.
 argument-hint: "[window, such as past month or last 50]"
 disable-model-invocation: true
@@ -56,6 +56,6 @@ Picked the recommendation: 131 of 180 answers (73%)
 
 ## Commit
 
-Stage the profile by name and commit it on its own — `learn-habits: <first name>'s Grilling profile`, naming the window it rebuilt from.
+Stage the profile by name and commit it on its own — `maintenance-learn-habits: <first name>'s Grilling profile`, naming the window it rebuilt from.
 
 **Done** when that commit is made.

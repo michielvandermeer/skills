@@ -119,7 +119,7 @@ def session_loads(transcript):
 
 def bash_reads(command, plugin_dir):
     """Plugin skill and agent files a Bash command names, by full path, by folder plus file name, or by
-    `<folder name>/<file>` in a command that also names the plugin dir, as in `cd <plugin>/skills && cat retro/SKILL.md`."""
+    `<folder name>/<file>` in a command that also names the plugin dir, as in `cd <plugin>/skills && cat maintenance-retro/SKILL.md`."""
     cmd = command.replace("\\", "/").lower()
     root = Path(plugin_dir).as_posix().lower()
     hits = []

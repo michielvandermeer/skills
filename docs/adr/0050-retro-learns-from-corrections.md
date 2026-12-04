@@ -1,10 +1,10 @@
-# `/retro` reads each session's code changes to learn from Corrections
+# `/maintenance-retro` reads each session's code changes to learn from Corrections
 
-`/retro` reads the code each session in its **Window** changed and looks for **Corrections**. When a session fixed code that an earlier session had built wrong, the lesson would otherwise go unrecorded and the next session could make the same mistake. An edit to an existing Verify skill is a Correction too: when a check could have caught what steered the agent wrong, `/retro` adds that check to the skill's Doctor section. Otherwise it records nothing, because the corrected skill already holds the lesson.
+`/maintenance-retro` reads the code each session in its **Window** changed and looks for **Corrections**. When a session fixed code that an earlier session had built wrong, the lesson would otherwise go unrecorded and the next session could make the same mistake. An edit to an existing Verify skill is a Correction too: when a check could have caught what steered the agent wrong, `/maintenance-retro` adds that check to the skill's Doctor section. Otherwise it records nothing, because the corrected skill already holds the lesson.
 
-A lesson goes to the strongest mechanism that can hold it, in the order of [poteto's inverse pyramid](https://x.com/poteto/status/2111133080526495985): a **Structural fix** first, then a check, then a Coding standards rule, leaving the least to human review. Agents copy what exists and take the shortest path, so code that makes the wrong thing impossible outlasts any rule. `/retro` searches the codebase for every other copy of the corrected pattern for the same reason.
+A lesson goes to the strongest mechanism that can hold it, in the order of [poteto's inverse pyramid](https://x.com/poteto/status/2111133080526495985): a **Structural fix** first, then a check, then a Coding standards rule, leaving the least to human review. Agents copy what exists and take the shortest path, so code that makes the wrong thing impossible outlasts any rule. `/maintenance-retro` searches the codebase for every other copy of the corrected pattern for the same reason.
 
-A Structural fix, and a check that needs new code such as a Roslyn analyzer rule or a test, is a product change that needs review. `/retro` files it as one Issue per lesson in `needs-grilling`, as every **Maintenance skill** files what needs new code ([ADR-0090](0090-a-maintenance-skill-files-what-needs-new-code.md)), naming the fix, the check and where it goes, and every copy. An open Issue that already covers the fix gets a comment instead. `/retro` applies only what takes no new code: a check that configures a tool the repo already runs, or a Coding standards rule. A lesson that gets an Issue also gets that applied guard right away, and the Issue names it for deletion once the fix lands. Applying a check deletes the written rule it now enforces. Rules and checks are **High-priority**, so `/retro` applies them without asking once three sessions show the **Lesson** ([ADR-0038](0038-retro-runs-only-when-the-user-types-it.md)).
+A Structural fix, and a check that needs new code such as a Roslyn analyzer rule or a test, is a product change that needs review. `/maintenance-retro` files it as one Issue per lesson in `needs-grilling`, as every **Maintenance skill** files what needs new code ([ADR-0090](0090-a-maintenance-skill-files-what-needs-new-code.md)), naming the fix, the check and where it goes, and every copy. An open Issue that already covers the fix gets a comment instead. `/maintenance-retro` applies only what takes no new code: a check that configures a tool the repo already runs, or a Coding standards rule. A lesson that gets an Issue also gets that applied guard right away, and the Issue names it for deletion once the fix lands. Applying a check deletes the written rule it now enforces. Rules and checks are **High-priority**, so `/maintenance-retro` applies them without asking once three sessions show the **Lesson** ([ADR-0038](0038-retro-runs-only-when-the-user-types-it.md)).
 
 ## Considered Options
 
@@ -18,7 +18,7 @@ A Structural fix, and a check that needs new code such as a Roslyn analyzer rule
 
 ## Consequences
 
-- `/code-review` still reviews the product diff. `/retro` reads it only to find Corrections.
+- `/code-review` still reviews the product diff. `/maintenance-retro` reads it only to find Corrections.
 - A repo with no Coding standards gets `.agents/refs/coding-standards.md`, the first time a Correction produces a rule.
-- `/retro` writes no rule for a one-off fact, and none when the Coding standards already hold one.
-- `/retro` writes to the Tracker.
+- `/maintenance-retro` writes no rule for a one-off fact, and none when the Coding standards already hold one.
+- `/maintenance-retro` writes to the Tracker.

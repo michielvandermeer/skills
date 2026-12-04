@@ -1,12 +1,12 @@
 ---
-name: doctor
+name: maintenance-doctor
 description: "Moves documents into this project's canonical layout, closes local Issues the code already implements, brings every ADR to state the decision in force, trims oversized Coding standards to one short line per rule, cleans repeats, dead paths, and contradictions out of Steering files, and deletes entries and sections from CONTEXT.md files that are not domain glossary."
 disable-model-invocation: true
 model: sonnet
 effort: high
 ---
 
-# Doctor
+# Maintenance doctor
 
 Keep a project's documents healthy: move every document into its canonical location, close the local Issues that already shipped, bring every ADR in `docs/adr/` to the shape where it states the decision in force, as things stand today — see [domain-modeling/ADR-FORMAT.md](../domain-modeling/ADR-FORMAT.md) for that shape — trim the Coding standards to one short line per rule, clean repeats, dead paths, and contradictions out of the Steering files, and keep every `CONTEXT.md` a domain glossary. Act on your own judgement from start to finish: make every change below, commit them all in one commit, then report.
 
@@ -62,7 +62,7 @@ In a repo with no Tracker ref, every Spec, Idea, Issue, and Map found becomes an
 - **Spec** → `Status: ready-for-agent`; the slug is its file name. A `Blocked by: <spec-slug>` line stays as written, since that Spec keeps its slug.
 - **Idea** → `Status: needs-grilling`; the slug is its file name.
 - **Issue** → keeps its `Status:` and `Category:` lines; the slug is its file name without the `NN-` prefix. A `## Triage Notes` section and any comments fold under one `## Comments` heading that ends the file. An Issue whose status LOCAL.md does not list stays where it is and goes in the report.
-- **Map** → `.agents/issues/<effort>.md` with `Status: wayfinding`, where `<effort>` is the name of the folder holding `map.md`. Its Decision tickets move unchanged to `.agents/issues/<effort>/`; an Issue in that folder converts on its own. A Map with no folder of its own around it, such as a loose file at the repo root, and a Decision ticket with no Map beside it stay where they are and go in the report: `/doctor` never invents an effort to hold them.
+- **Map** → `.agents/issues/<effort>.md` with `Status: wayfinding`, where `<effort>` is the name of the folder holding `map.md`. Its Decision tickets move unchanged to `.agents/issues/<effort>/`; an Issue in that folder converts on its own. A Map with no folder of its own around it, such as a loose file at the repo root, and a Decision ticket with no Map beside it stay where they are and go in the report: `/maintenance-doctor` never invents an effort to hold them.
 
 An Idea or Issue whose `Spec:` line names a Spec that exists is deleted, and the Spec converts in its place. Drop every other `Spec:` line.
 

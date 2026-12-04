@@ -1,6 +1,6 @@
 # A retrospective looks at global agent files as well as the repo
 
-A **Retrospective** looks at the host's global agent files (`AGENTS.md`, `CLAUDE.md`, and the same always-loaded files in the user scope) as well as the current repo. Where `/retro` writes is [ADR-0040](0040-retro-writes-only-owned-files.md). It looks at files it does not write.
+A **Retrospective** looks at the host's global agent files (`AGENTS.md`, `CLAUDE.md`, and the same always-loaded files in the user scope) as well as the current repo. Where `/maintenance-retro` writes is [ADR-0040](0040-retro-writes-only-owned-files.md). It looks at files it does not write.
 
 Looking at the repo only was rejected because the global files load on every session and are where steering often piles up.
 

@@ -1,6 +1,6 @@
 # A Maintenance skill applies document and settings edits, and files what needs new code
 
-A **Maintenance skill** runs without a Spec or a review, so it changes only what is cheap to check and cheap to undo. It applies edits to documents, such as Steering files, Coding standards, ADRs, and `CONTEXT.md`, and to the settings of tools the repo already runs. It files any change that needs new code, such as an analyzer rule, a test, a type, a helper script, or a new tool in CI, as an Issue in `needs-grilling`. That Issue then goes through grilling, a Spec, and `/implement` like any other code change. A rule whose check is filed keeps its prose until the check lands.
+A **Maintenance skill** runs without a Spec or a review, so it changes only what is cheap to check and cheap to undo. It applies edits to documents, such as Steering files, Coding standards, ADRs, and `CONTEXT.md`, and to the settings of tools the repo already runs. It files any change that needs new code, such as an analyzer rule, a test, a type, a helper script, or a new tool in CI, as an Issue in `needs-grilling`. That Issue then goes through grilling, a Spec, and `/implement` like any other code change. A rule whose check is filed keeps its prose until the check lands. The one exception: when the `/maintenance-prune-agent-docs` eval deletes the whole file that holds the prose, the Issue is still filed, and quotes it.
 
 ## Considered Options
 

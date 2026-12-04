@@ -14,6 +14,6 @@ The skill is named `verify`. A project skill by that name replaces Claude Code's
 ## Consequences
 
 - A repo with no Verify skill gets its Verification steps on a running surface skipped, each with the deviation `no Verify skill: run /setup verify`.
-- The Verifier corrects the Verify skill only where it steered it wrong, as its one commit. `/retro` treats that edit as a Correction and adds a doctor check when one could have caught it ([ADR-0050](0050-retro-learns-from-corrections.md)).
+- The Verifier corrects the Verify skill only where it steered it wrong, as its one commit. `/maintenance-retro` treats that edit as a Correction and adds a doctor check when one could have caught it ([ADR-0050](0050-retro-learns-from-corrections.md)).
 - In a repo with a `CONTEXT-MAP.md`, each context with a running surface keeps its own Verify skill under its folder.
 - `/setup verify` reads an old Run recipe first and deletes it in its commit.

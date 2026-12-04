@@ -19,4 +19,4 @@ Ideas, triaged Issues, and Specs are now one kind, the Issue. Only its status te
 - A Map is an Issue in `wayfinding`, and its Decision tickets are its children. The Map's own Issue becomes the first Spec it ends in.
 - `/to-spec` drafts a Spec in a temporary file for the Validator, or in the Issue's own file on the local Tracker, and then writes it to the Issue in one update ([ADR-0052](0052-a-fresh-validator-checks-a-new-spec.md)). On a Tracker outside the repo, the separate draft keeps watchers to one notification.
 - An old `issue-tracker.md` or `triage-labels.md` is inert. `/setup` reads it for its suggestion and offers to delete it.
-- `/doctor` converts old local Ideas, Specs, and Issues into the local template's shape only in a repo with no Tracker ref. In a repo with a ref, it leaves tracker documents alone.
+- `/maintenance-doctor` converts old local Ideas, Specs, and Issues into the local template's shape only in a repo with no Tracker ref. In a repo with a ref, it leaves tracker documents alone.

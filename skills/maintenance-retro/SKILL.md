@@ -1,5 +1,5 @@
 ---
-name: retro
+name: maintenance-retro
 description: Read a window of past sessions, apply high-priority changes this repository owns for lessons that repeat, file the structural ones as Issues, and summarise the rest.
 argument-hint: "[window, such as past month or last 50]"
 disable-model-invocation: true
@@ -7,7 +7,7 @@ model: sonnet
 effort: high
 ---
 
-A **Retrospective** reads a **Window** of past sessions and acts only on a **Lesson** at least three of them show: it applies **High-priority** environment changes to **Owned files** without asking, files each **Structural fix** as an Issue, then summarises. `/code-review` still reviews the product diff; `/retro` reads it only to find **Corrections**.
+A **Retrospective** reads a **Window** of past sessions and acts only on a **Lesson** at least three of them show: it applies **High-priority** environment changes to **Owned files** without asking, files each **Structural fix** as an Issue, then summarises. `/code-review` still reviews the product diff; `/maintenance-retro` reads it only to find **Corrections**.
 
 Run `/writing-for-agents` for how a steering edit is written, and read [`technical-writing/SKILL.md`](../technical-writing/SKILL.md) and follow it before an Issue or the summary — `/technical-writing` does not load as a skill. Which mechanism a Lesson gets follows "Encode lessons in structure" in [code-review/PRINCIPLES.md](../code-review/PRINCIPLES.md): agents copy what exists and take the shortest path, so code that makes the wrong thing impossible beats a check, and a check beats prose.
 
@@ -15,7 +15,7 @@ Issues live in the repo's **Tracker**: carry out each operation on one — file,
 
 ## Window
 
-The **Window** is the last 100 sessions in this repo, or what the argument names. Find them in the logs [learn-habits/SESSION-LOGS.md](../learn-habits/SESSION-LOGS.md) names. Every top-level session counts, this one included when it did work before `/retro` started. Skip a session that did nothing but run `/retro`.
+The **Window** is the last 100 sessions in this repo, or what the argument names. Find them in the logs [maintenance-learn-habits/SESSION-LOGS.md](../maintenance-learn-habits/SESSION-LOGS.md) names. Every top-level session counts, this one included when it did work before `/maintenance-retro` started. Skip a session that did nothing but run this skill, under this name or an earlier one.
 
 A Window of fewer than three sessions stops here: say how many it held, and that three is the minimum.
 
@@ -51,19 +51,19 @@ For each Lesson, search the codebase for other copies of the corrected pattern: 
 The Coding standards keep one rule on the point:
 
 - A Lesson that contradicts a rule already written changes or removes it.
-- A Lesson the rule already covers adds nothing to it, even when the rule is outside the shape below: `/doctor` trims it.
+- A Lesson the rule already covers adds nothing to it, even when the rule is outside the shape below: `/maintenance-doctor` trims it.
 - A Lesson that shows the rule too narrow rewrites it, in the same commit, to name the wider kind of change. A new case is never appended to a rule.
-- A rule `/retro` changes that is itself outside the shape below is rewritten to the shape below in the same commit. Rules no Lesson touches stay as they are.
+- A rule `/maintenance-retro` changes that is itself outside the shape below is rewritten to the shape below in the same commit. Rules no Lesson touches stay as they are.
 
 Write the rule into the repo's existing Coding standards: the file in `.agents/refs/` that holds them, else a root `CODING_STANDARDS.md` or `CONTRIBUTING.md`, else create `.agents/refs/coding-standards.md`. A Correction in a file this repo does not own still writes its rule here.
 
-**Rule shape.** Every rule `/retro` writes or changes, the **File** step's interim guard included, names a kind of change, never one file, type, or Issue, and reads true to someone who never saw the incident. Write only what every session behind the Lesson shares. It is one imperative line of at most 40 words, with at most one short example or reason and at most one `(#n)` or commit reference ([ADR-0081](../../docs/adr/0081-a-coding-standards-rule-is-one-short-line.md)).
+**Rule shape.** Every rule `/maintenance-retro` writes or changes, the **File** step's interim guard included, names a kind of change, never one file, type, or Issue, and reads true to someone who never saw the incident. Write only what every session behind the Lesson shares. It is one imperative line of at most 40 words, with at most one short example or reason and at most one `(#n)` or commit reference ([ADR-0081](../../docs/adr/0081-a-coding-standards-rule-is-one-short-line.md)).
 
 A rule holds none of: an incident story, a Sentry or log ID, an error message or stack frame, a figure from one run, a path or symbol only the corrected bug had (unless it is the rule's subject), a procedure for probing, reproducing, or bisecting, a note that the rule is interim or to be deleted. Each goes where a reader who wants it looks:
 
 - The evidence goes in the commit message, and in the Issue when one is filed or commented on.
 - The note to delete an interim rule goes in the Issue, which **File** makes name the rule.
-- An error signature goes in the repo's triage document when the Coding standards' folder holds one, and nowhere when it holds none. `/retro` creates no triage document.
+- An error signature goes in the repo's triage document when the Coding standards' folder holds one, and nowhere when it holds none. `/maintenance-retro` creates no triage document.
 
 ## Categories
 
@@ -105,10 +105,10 @@ Do not start `/code-review` on these edits.
 
 ## File
 
-A **Structural fix** changes the shape of the code, wider than one type, so the mistake cannot recur: a boundary, one shared path in place of copies, a module split. It and a check that needs new code are product changes that need review, so `/retro` files them instead of applying them.
+A **Structural fix** changes the shape of the code, wider than one type, so the mistake cannot recur: a boundary, one shared path in place of copies, a module split. It and a check that needs new code are product changes that need review, so `/maintenance-retro` files them instead of applying them.
 
 1. List the open Issues. One that already covers the fix gets the sessions' evidence as a comment, and filing stops there.
-2. Otherwise file one Issue per Lesson in `needs-triage`, category `enhancement`. Its body names the mistake the sessions corrected, the Structural fix, the check and where it goes with a link to the repo's own steps for adding one, and every copy of the pattern.
+2. Otherwise file one Issue per Lesson in `needs-grilling`, category `enhancement`. Its body names the mistake the sessions corrected, the Structural fix, the check and where it goes with a link to the repo's own steps for adding one, and every copy of the pattern.
 3. Apply the Lesson's interim guard now: the first outcome that applies without new code — a configuration check, else a Coding standards rule, in the shape **Corrections** sets. The Issue names it, to delete when the fix lands.
 
 A fix for a file this repo does not own is not filed; it stays in the summary. A filing that cannot complete moves the item to the not-applied list as **High-priority**, saying why.

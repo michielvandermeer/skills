@@ -10,4 +10,4 @@
 ## Consequences
 
 - A fresh worktree is reset to the base branch, not rebased onto it: its branch has no commits of its own yet, and a host tool may have created it from another branch.
-- `/retro` judges a new check against the current branch.
+- `/maintenance-retro` judges a new check against the current branch.

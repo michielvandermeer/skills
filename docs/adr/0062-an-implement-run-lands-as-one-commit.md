@@ -20,5 +20,5 @@ The landing commit's subject says what the change does and ends with the Issue's
 - A hook that refuses the landing commit is a finding, as a failed Verify after the rebase is: it starts the next Iteration, and on the third Iteration it halts the run with a Halt record. The branch never gets the deletion, so it still holds its run folder for that Iteration.
 - When another session lands on the base branch after the rebase, the fast-forward fails, and the run rebases, verifies again, and tries again. The branch keeps its commits until the fast-forward succeeds, so that retry has them. Naming the branch as the parent would make the newer commit the parent while the tree still lacked it, so the fast-forward would succeed and undo that commit. On 2026-10-10 a run in `mvdmio-suite` nearly undid another run's fix this way. Then the run deletes the branch with `git branch -D`, once the branch holds the same files as the base branch outside its run folder.
 - On the base branch only the whole run can be reverted, so `/pr` judges Merge risk on the whole run.
-- `/retro` reads an implement run's change from its landing commit.
+- `/maintenance-retro` reads an implement run's change from its landing commit.
 - `/hillclimb` keeps its commits. Each Attempt it keeps is a measured change with its own before-and-after number, so those commits are the record of the work.
