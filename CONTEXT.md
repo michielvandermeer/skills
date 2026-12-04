@@ -318,6 +318,10 @@ A `general-purpose` sub-agent a **Hillclimb**'s Driving session sends, at its ow
 The branch the session was on when `/implement` started, read again on a resume. The run branches from it, is reviewed and verified against it, and lands back on it. It is the repository's default branch only when the session started there.
 _Avoid_: master, main, default branch, trunk
 
+**Target repository**:
+The one repository that holds a Spec's whole change, when it is not the repository whose **Tracker** holds the Issue. The Spec names it on a `Repository:` line, as a path relative to the root of the Issue's own repository. A Spec that changes files in both repositories has no Target repository, and neither does one that changes only the Issue's own.
+_Avoid_: sibling repository, other repo, second repository
+
 **Landing commit**:
 The one commit an implement run leaves on the **Base branch** when it lands: the whole run's change, named after what it does, carrying the Issue's closing reference. It replaces every commit the run made along the way — the Spec copy, the plan, each **Implementation step**'s, and each Iteration's — so none of those stays on the Base branch, and it holds no run folder.
 _Avoid_: squash commit, land commit, cleanup commit, merge commit
