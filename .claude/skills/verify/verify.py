@@ -8,11 +8,16 @@
 
 Every turn runs `claude -p` with --plugin-dir set to this checkout (or --plugin-dir at `new`), so the working tree,
 uncommitted edits included, is the plugin under test and replaces the installed skills@mvdmio for that session. No MCP
-server loads, pushes and GitHub writes are denied, and the scratch repo has no remote. Evidence goes to
+server loads, the gh commands in DENIED are denied, and the scratch repo has no remote. A turn may push only to a local
+repository inside the temp directory, where the scratch repo lives. Git allows no transport but local paths and file://,
+so a push, clone, fetch or ls-remote over the network fails, --no-verify or not. A pre-push hook refuses a push whose
+address is outside the temp directory, or cannot be checked as written (a ~ path, a file:// address with %); --no-verify
+skips that hook. The guards stop accidents; a command that clears their settings gets past them. Evidence goes to
 .claude/skills/verify/runs/<run>/ and survives cleanup. Python 3 standard library only."""
 import argparse
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -23,13 +28,15 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+SELF = Path(__file__).resolve()
+HERE = SELF.parent
 ROOT = HERE.parents[2]  # the skills checkout
 RUNS = HERE / "runs"
 SCRATCH_PREFIX = "skills-verify-"
 IDLE_SECONDS = 3600  # a scratch repo this quiet is left over; a quieter-than-this one belongs to a run in progress
 CONFIG = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
-DENIED = ["Bash(git push *)", "Bash(gh issue create *)", "Bash(gh issue edit *)", "Bash(gh issue close *)",
+ALLOWED_ENV = "VERIFY_PUSH_ALLOWED"  # the folder a push may reach, as the hook gets it
+DENIED = ["Bash(gh issue create *)", "Bash(gh issue edit *)", "Bash(gh issue close *)",
           "Bash(gh issue comment *)", "Bash(gh pr *)", "Bash(gh label *)", "Bash(gh release *)", "Bash(gh repo *)"]
 
 
@@ -73,6 +80,39 @@ def claude_argv(prompt, plugin_dir, mcp_file, session_id, resume, model, effort,
     if effort:
         argv += ["--effort", effort]
     return argv + ["--disallowedTools", *DENIED]  # variadic, so it goes last
+
+
+def guard_env(allowed, hooks, base=os.environ):
+    """base plus the git guards of a turn: only local transports, and a pre-push hook (written into hooks, through the
+    environment configuration so it outranks every repository's own) that refuses a push outside the folder allowed."""
+    env = dict(base)
+    hooks = Path(hooks)
+    hooks.mkdir(parents=True, exist_ok=True)
+    hook = hooks / "pre-push"
+    with open(hook, "w", encoding="utf-8", newline="") as f:
+        f.write(f'#!/bin/sh\nexec "{Path(sys.executable).as_posix()}" "{SELF.as_posix()}" check-push "$@"\n')
+    hook.chmod(0o755)
+    n = int(env.get("GIT_CONFIG_COUNT") or 0)
+    env.update({"GIT_ALLOW_PROTOCOL": "file", ALLOWED_ENV: str(allowed), "GIT_CONFIG_COUNT": str(n + 1),
+                f"GIT_CONFIG_KEY_{n}": "core.hooksPath", f"GIT_CONFIG_VALUE_{n}": str(hooks)})
+    return env
+
+
+def push_refusal(address, allowed):
+    """Why a push to address, as git passed it to the hook, is refused; None when it reaches the folder allowed."""
+    if address.startswith("~") or (address.startswith("file://") and "%" in address):
+        return f"{address} cannot be checked, push by plain path"
+    target = address
+    if address.startswith("file://"):
+        host, slash, path = address[len("file://"):].partition("/")
+        target = slash + path
+        if os.name == "nt" and re.match(r"/[A-Za-z]:", target):
+            target = target[1:]
+        if host not in ("", "localhost"):
+            target = None
+    if allowed and target is not None and Path(norm(target)).is_relative_to(norm(allowed)):
+        return None
+    return f"{address} is not under {allowed or 'an unset ' + ALLOWED_ENV}"
 
 
 def read_stream(path):
@@ -321,7 +361,7 @@ def cmd_turn(a):
     argv = claude_argv(a.prompt, meta["plugin_dir"], run_dir / "mcp-empty.json", meta["session_id"], n > 1,
                        a.model, a.effort, a.budget)
     # print mode stops a session 10 minutes after its last turn while a background agent still runs; 0 waits for it
-    env = {**os.environ, "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0"}
+    env = {**guard_env(tempfile.gettempdir(), run_dir / "hooks"), "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0"}
     started = time.time()
     timed_out = False
     with open(run_dir / f"turn-{tag}.jsonl", "w", encoding="utf-8") as out, \
@@ -348,6 +388,14 @@ def cmd_turn(a):
     print(f"turn {n} ({int(time.time() - started)}s) — evidence in {run_dir}\n\n{summary}\n\n--- scratch repo ---\n{state}")
     checks = summary.split("--- final message ---", 1)[0]  # the model's own words may say FAIL
     return 1 if timed_out or "plugin: ok" not in checks or "FAIL" in checks else 0
+
+
+def cmd_check_push(a):
+    """The pre-push hook: git passes the remote's name and address; exit 0 lets the push go."""
+    refusal = push_refusal(a.address, os.environ.get(ALLOWED_ENV))
+    if refusal:
+        print(f"verify: push refused: {refusal}", file=sys.stderr)
+    return 1 if refusal else 0
 
 
 def cmd_cleanup(a):
@@ -392,10 +440,14 @@ def main(argv=None):
     t.add_argument("--effort")
     t.add_argument("--budget", type=float, default=10.0, help="USD cap for this turn (default 10)")
     t.add_argument("--timeout", type=int, default=1800, help="seconds (default 1800)")
+    k = sub.add_parser("check-push", help="the pre-push hook a turn installs; not for typing")
+    k.add_argument("remote")
+    k.add_argument("address")
     c = sub.add_parser("cleanup", help="delete the scratch repo and session folder; keep the evidence")
     c.add_argument("run")
     a = p.parse_args(argv)
-    return {"doctor": cmd_doctor, "new": cmd_new, "turn": cmd_turn, "cleanup": cmd_cleanup}[a.cmd](a)
+    return {"doctor": cmd_doctor, "new": cmd_new, "turn": cmd_turn, "check-push": cmd_check_push,
+            "cleanup": cmd_cleanup}[a.cmd](a)
 
 
 if __name__ == "__main__":

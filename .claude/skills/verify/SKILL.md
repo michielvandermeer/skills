@@ -32,6 +32,14 @@ A run is one scratch repo plus one evidence folder plus one session. `new` makes
 
 Runs are isolated by their scratch repo and session id, so several can run side by side. Drive only a scratch repo `new` made: every turn runs with `bypassPermissions`.
 
+A turn may `git push` to a bare repository inside the temp directory, where the scratch repo lives; read its commits after the turn. A turn's git guards:
+
+- A push, `git clone`, `git fetch`, or `git ls-remote` to a network address fails with `transport '...' not allowed`, also with `--no-verify`.
+- A push to a local repository outside the temp directory fails with `verify: push refused: <remote> is not under <temp directory>`.
+- A push to an address that starts with `~`, or to a `file://` address that contains `%`, fails with `verify: push refused: <remote> cannot be checked, push by plain path`. Push by plain path.
+- `--no-verify` skips both `verify: push refused` checks, so it reaches a local repository outside the temp directory. The guards stop accidents; a command that clears their settings gets past them.
+- A repository's own git hooks do not run in a turn. The `gh` commands on the deny list are denied; `gh api` and `gh issue delete` are not on it.
+
 Done: `new` printed the run and scratch paths.
 
 ## 3. Drive
@@ -47,7 +55,7 @@ Every turn prints a summary and the scratch repo's git state:
 
 - `plugin: ok` — this tree was the one plugin named `skills`. Anything else fails the turn.
 - `slash commands this session` and `skill bodies loaded from` — the skill that ran, and the folder its body came from. A folder outside this checkout fails the turn.
-- `plugin files read this turn`, `agents dispatched this turn` (type, model, description), `denied tool calls`.
+- `plugin files read this turn`, `agents dispatched this turn` (type, model, description), `denied tool calls` (the denied `gh` commands; a refused push shows as that command's own error, see section 2).
 - The result line (cost, wall time, turns) and the final message.
 
 Flags: `--model` sets the session model (default: the user's default; a skill whose frontmatter names `model:` runs on that one); `--effort`; `--budget` USD cap per turn (default 10); `--timeout` seconds (default 1800; the process tree is killed past it).

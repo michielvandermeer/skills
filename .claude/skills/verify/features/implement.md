@@ -62,5 +62,5 @@ Preconditions:
 - The Verifier runs `## How to Verify It` as the named person would, and skips checks that need live systems; a Spec whose only checks need the network proves nothing here.
 - The worktree sits under the scratch repo at `.agents/worktrees/<slug>`, and the run adds that path to an ignore file; `verify.py cleanup` removes it with the scratch repo.
 - `verify.py cleanup` removes only `A`. Delete `A-b`, `A-a.git`, `A-b.git`, and `A.log` by hand once their evidence is read; their `skills-verify-` prefix makes `doctor` report any left behind.
-- `verify.py` denies `git push` inside a turn. A **Target land** that reaches the push reports it refused and `A-b.git` stays unchanged, so a push that arrives at `origin` stays unproven through `verify.py`.
+- A **Target land** pushes to `A-b.git` inside a turn: the landing commit is in `A-b.git`'s log. `verify.py` refuses a push to an address outside the temp directory, and any network read of git.
 - To measure what a change costs across `/implement` runs, use `benchmark/` instead. One verify run proves behaviour, not cost.
