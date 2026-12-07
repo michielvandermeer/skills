@@ -129,7 +129,7 @@ status: passed | failed | stopped | blocked
 deviations: <failures red on <base> too, each as `red on base too: <test's full name, the failing row when parameterised>, checked on <commit the check ran on>, "<first line of the assertion or exception seen there>"`, with `, reused from <Verify>` after a reused one; tests that passed only on a re-run; Verification steps skipped with what they need — or "none">
 findings:
 - <one line per Spec requirement missing, partial, or wrong; scope the Spec did not ask for; a red test; a Verification step that failed twice — or "none">
-stop: none | one bullet per broken Stop rule: the rule word for word, the count measured, and how it was measured
+stop: none | one bullet per broken Stop rule: the rule word for word, the count measured (for a comparing rule, the figure on both sides), and how it was measured
 ```
 
 Before you hold its deviations, put the name of this Verify before each `red on base too:` entry that has no `reused from`: `Iteration <N> Verify: red on base too: …`, or, for a [reduced Verify](#4-land-the-branch), `reduced Verify <n>: red on base too: …`, with reduced Verifies counted from 1 in dispatch order and a retry keeping its number. A name an earlier entry already carries, as one from a Halt record can after a resume, stays with that earlier Verify: give this one the first free number from 2, as in `Iteration 1 Verify (2)`. The named entry is the one later dispatches, the final report, and the Halt record carry, and the name a later `reused from` gives.

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07: Stop rules compare with base
+A Stop rule's limit now compares your change with the base branch as it stands when the run verifies, and a result that differs between runs counts only when it repeats; a fixed number stays only when something else requires it. The Spec check raises an open question when a limit rests on one measurement or a varying result has no run count of at least two, and a halted run reports the figure on both sides. Before, a number measured while the Spec was written could halt a fine change because other work had moved it or a timing had varied.
+
 ## 2026-12-04: Specs can target another repository
 When a Spec's whole change belongs in another repository on your machine, `/to-spec` now names it on a `Repository:` line, and `/implement`, started from the Issue's repository as usual, claims the Issue there, then builds, lands, and pushes in the other repository under that repository's rules. The run's last lines say when the Issue stays open, which with the local Tracker is every time, and a Tracker ref set up before this change needs a **Closing reference from another repository** line before the commit can close it. Before, `/implement` had no path for this: it found nothing to commit where it started and halted although the work was finished.
 

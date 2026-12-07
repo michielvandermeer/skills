@@ -115,7 +115,7 @@ A list of testing decisions that were made. Include:
 
 ## Stop Rules
 
-One bullet per **Stop rule**, written for a developer new to the repo. Each names what is counted, over what scope (the whole change, or each named part), the threshold, and the figure measured before this Spec, with how it was measured. Write only the Stop rules the settled design chose. Leave this section out when there are none.
+One bullet per **Stop rule**, written for a developer new to the repo. Each names what is counted, over what scope (the whole change, or each named part), the threshold, and the figure measured before this Spec, with how it was measured. The threshold takes the form the Fix of [Explain the number](PRINCIPLES.md#explain-the-number) gives, with the run count where results vary. Write only the Stop rules the settled design chose. Leave this section out when there are none.
 
 ## Out of Scope
 

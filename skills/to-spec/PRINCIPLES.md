@@ -74,8 +74,18 @@ A number a Spec promises or relies on is measured before anyone trusts it: a spe
 - A number taken from a report without anyone measuring it.
 - A count the Spec relies on that only the finished change can confirm, such as how many tests or call sites the change will touch, with no Stop rule.
 - A planned measurement with no result, written before the run, that would change the decision, or with no noise floor.
+- A Stop rule whose limit is a fixed number taken from one measurement or estimate, with nothing named that requires that number. A count only this change moves is no exception.
+- A Stop rule over a result that differs between runs on the same code, such as a timing or a mutation test result, with no run count of at least two for each side. A run count of one is a miss, like a missing one.
 
 **Fix:** add a Stop rule with the measured figure for a count only the finished change can confirm. Measure the baseline before the Spec, and record the run count and the spread. Name what limits the number, such as a lock, the disk, or one code path, using a profile. Rule out what else the number could be measuring: errors, cached or skipped work, code that never ran, noise. The Verification step measures the result the same way the baseline was measured. Write down, before the run, the result that would change the decision and the noise floor. When the spread between runs is larger than the effect, report no gain and stop measuring.
+
+Write each Stop rule's limit this way:
+
+- **Compare with the base.** Both sides are measured the same way when the run verifies, the base side at the merge-base of the run's branch and its base branch. The comparison can be equality ("no more than at the base"), a ratio ("at least 30% below the base"), or a count ("at least 40 fewer than at the base"). The figure measured before the Spec is a record, not the limit.
+- **Keep a fixed number only when something other than that measurement requires it**, such as a size limit a check in the repo enforces, and name what requires it. A rule whose base has nothing to measure, such as the speed of a new command, takes a fixed number the same way.
+- **Name the run count for a result that differs between runs:** at least two for each side.
+  - A per-item result, such as one mutant, counts only when every run of a side agrees, and an item whose runs disagree on either side is left out of the comparison. So a mutant is lost only when every base run kills it and no run of the change does.
+  - A measured number takes its limit from the base run kindest to the change, such as the slowest one, and the rule is broken only when every run of the change breaks that limit.
 
 ## Attack the premise
 

@@ -71,7 +71,7 @@ One check in a **Spec**'s How to Verify It section: what someone does on the run
 _Avoid_: Hand check, acceptance check, acceptance criterion, test case, manual test, QA script
 
 **Stop rule**:
-One line in a **Spec**'s Stop Rules section naming a number the finished change must stay within for the Spec's own premise to hold: what is counted, over what scope, the threshold, and the figure measured before the Spec was written. A count that falls outside it says the Spec described the code wrongly, so no **Iteration** can fix it. The **Verifier** checks every Stop rule in each Verify, and a broken one halts the run at once, leaving no **Halt record**. A Spec carries Stop Rules only when the session that settled it chose one; a Spec with none leaves the section out.
+One line in a **Spec**'s Stop Rules section naming a limit the finished change must stay within for the Spec's own premise to hold: what is counted, over what scope, the threshold, and the figure measured before the Spec was written, kept as a record. The limit is a comparison with the base, both sides measured when the run verifies (a **comparing rule**), unless something other than that measurement requires a fixed number, which the rule then names. A count that falls outside it says the Spec described the code wrongly, so no **Iteration** can fix it. The **Verifier** checks every Stop rule in each Verify, and a broken one halts the run at once, leaving no **Halt record**. A Spec carries Stop Rules only when the session that settled it chose one; a Spec with none leaves the section out.
 _Avoid_: stop condition, guard, abort rule, tripwire, sanity check
 
 **Unstated claim**:
@@ -280,7 +280,7 @@ The sub-agent (`skills:climber`) that writes one **Attempt** of a **Hillclimb**.
 _Avoid_: attempt agent, hillclimber, worker
 
 **Validator**:
-The sub-agent (`skills:validator`) that checks a Spec `/to-spec` has just drafted. It works from the draft's path, corrects facts in that file, and tries on a clean copy of the default branch everything the Spec says is already so: each `(already true)` part of a **Verification step**, each **Stop rule** figure, and each claim about an outside service. It records each result in Further Notes and returns the report of corrections, failed checks, and open questions. A **failed check** is a tried part that does not hold and that no fact corrects, or a Stop rule limit the default branch already breaks. A person decides it, and a fresh Validator checks the rewritten draft. `/to-spec` writes the corrected Spec to its Issue in one update once a report names no failed check.
+The sub-agent (`skills:validator`) that checks a Spec `/to-spec` has just drafted. It works from the draft's path, corrects facts in that file, and tries on a clean copy of the default branch everything the Spec says is already so: each `(already true)` part of a **Verification step**, each **Stop rule** figure, and each claim about an outside service. It records each result in Further Notes and returns the report of corrections, failed checks, and open questions. A **failed check** is a tried part that does not hold and that no fact corrects, or a fixed Stop rule limit the default branch already breaks. A person decides it, and a fresh Validator checks the rewritten draft. `/to-spec` writes the corrected Spec to its Issue in one update once a report names no failed check.
 _Avoid_: spec checker, spec reviewer, linter
 
 **Cold reader**:
