@@ -252,7 +252,7 @@ The sub-agent (`skills:planner`) that starts an implement run: it walks the code
 _Avoid_: slicer, architect
 
 **Implementation step**:
-One slice of a Spec that a single fresh **Implementer** builds on an implement run's first **Iteration**, recorded as a file under `.agents/runs/<slug>/` with what to build, a **Footprint**, the **Coding standards** rules and **Design principles** that apply to it copied word for word, acceptance criteria, and, once built, an Outcome. Implementation steps run in number order, and each reads the Outcomes of the ones before it. About half of Specs are one Implementation step. Review and Verify judge all Implementation steps together, never one alone. Always written in full, never shortened to "step", so it stays apart from a **Verification step**.
+One slice of a Spec that a single fresh **Implementer** builds on an implement run's first **Iteration**, recorded as a file under `.agents/runs/<slug>/` with what to build, a **Footprint**, the **Coding standards** rules and **Design principles** that apply to it copied word for word, acceptance criteria, and, once built, an Outcome. Implementation steps run in number order, and each reads the Outcomes of the ones before it. About two in three Specs are one Implementation step, and the **Planner** still slices them. Review and Verify judge all Implementation steps together, never one alone. Always written in full, never shortened to "step", so it stays apart from a **Verification step**.
 _Avoid_: Step, task, ticket, phase, slice
 
 **Footprint**:

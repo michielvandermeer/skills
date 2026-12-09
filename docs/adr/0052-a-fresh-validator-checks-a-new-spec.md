@@ -18,6 +18,8 @@ Holding the write and the commit for every open question was rejected. One flagg
 
 Running the check in the Driving session after a Validator failure was rejected. The work would return to the session this split is for. A check that does not finish stops the run before the write. Corrections already in the draft stay.
 
+Skipping the Validator on some Specs, or trying runs without it, was rejected (#94). Of 735 Validator reports from 2026-11-07 to 2026-12-09, 91% listed at least one correction to the draft, and 8 of the 150 since 2026-12-03 held a failed check. A correction does not prove the Spec would have been built wrong, so 91% is an upper bound. The counts are not split by Spec size, so no figure supports a skip on small Specs.
+
 An unnamed sub-agent at the session's own effort was rejected. This check is a Spec-bound dispatch. Those agents are named and pinned in their agent files.
 
 ## Consequences

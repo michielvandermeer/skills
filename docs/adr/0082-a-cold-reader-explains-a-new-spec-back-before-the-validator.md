@@ -14,6 +14,8 @@ Running the Cold reader alongside the Validator was rejected. Both would leave t
 
 Rereading after the rewrite, until the retelling matches, was rejected. Each pass costs a Sonnet run, and a rewrite made against a list of named misreadings rarely needs a second pass.
 
+Skipping the Cold reader on some Specs, or trying runs without it, was rejected (#94). Of 726 Cold reader dispatches from 2026-11-07 to 2026-12-09, 91% named at least one guess, with a median of 5, and the session rewrote the draft after 87%. In a random sample of 20 rewrites, 18 changed what the Spec said would be built. A rewrite does not prove the Spec would have been built wrong, so 87% is an upper bound. A trial without the Cold reader would land Specs expected to be wrong to measure how often they are, and the counts are not split by Spec size, so no figure supports a skip on small Specs.
+
 Stopping the run when the Cold reader fails was rejected. Its retelling only advises. A failure is reported, and the Validator still runs.
 
 ## Consequences
