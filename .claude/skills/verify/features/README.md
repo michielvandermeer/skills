@@ -36,4 +36,6 @@ Each feature file has an H1, one paragraph on the user-visible behaviour, and fo
 - [Model invocation](model-invocation.md) — whether a description fires on a plain request.
 - [Retro](retro.md) — reads a Window of sessions, applies High-priority edits in one commit, and files a Structural fix as an Issue. The stop below three sessions was driven on 2026-11-04. Acting on a Lesson was last driven on 2026-10-19, before the Window.
 
-Not yet mapped: the other 20 skills.
+- [Writing for agents](writing-for-agents.md) — reviews a file against the standard and names each break; the answer differs between runs, so run it twice.
+
+Not yet mapped: the other 19 skills.

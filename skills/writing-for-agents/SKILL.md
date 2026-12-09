@@ -3,7 +3,7 @@ name: writing-for-agents
 description: Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md.
 ---
 
-Reference for writing any document an agent consumes — a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable — the agent taking the same _process_ every run, not producing the same output.
+Reference for writing any document an agent consumes — a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable — the agent reaching the same _result_ every run.
 
 When the document you're writing is a skill, read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) for frontmatter, invocation choice, and router skills.
 
@@ -32,7 +32,7 @@ Material reached only through a pointer escapes context load at the price of the
 
 A document is built from two content types — **steps** (the ordered actions the agent performs) and **reference** (definitions, rules, facts consulted on demand) — that mix freely: all steps (a recipe), all reference (a review's rules, this skill), or both. The core decision is where each piece sits on the **information hierarchy**, a ladder ranked by how immediately the agent needs the material:
 
-1. **In-file step** — the primary tier: what the agent does, in order.
+1. **In-file step** — where the document has steps: what the agent does, in order.
 2. **In-file reference** — consulted on demand. Often a legitimately flat peer-set (every rule of a review on one rung) — a fine arrangement, not a smell.
 3. **Disclosed reference** — pushed out into a separate file, reached by a context pointer, loaded only when the pointer fires. Spans a sibling file in the same folder through fully external reference that lives anywhere and any document can point at.
 
@@ -46,7 +46,9 @@ Push too little down and the top bloats; push too much and you hide material the
 
 ## Steps and completion criteria
 
-Every step ends on a **completion criterion** — the condition that tells the agent the work is done. Two properties make it a lever:
+An author's order of work: state the goal, the reason, and the completion criterion first. Write ordered steps only where the order matters, where no step may be skipped, or where a measurement shows the steps pay. Elsewhere the agent finds its own route to the goal, and the result is what stays the same every run. A document that keeps steps on a measurement names it in one clause. The reason for that clause: the article behind this rule ("Unhobbling agent harnesses", 2026-12-08) measured Opus 5.5 only, and this repo's one measurement on a Sonnet sub-agent went the other way — Attempt 1 of the `implement-run-cost` Hillclimb added batching and reading steps to the Verifier and took the measured cost of the two Recorded runs from $13.17 to $11.39 (`.agents/hillclimbs/implement-run-cost/log.md`, Attempt 1).
+
+Every document ends on a **completion criterion** — the condition that tells the agent the work is done — on each step where it has steps, and on the whole where it has none. Two properties make it a lever:
 
 - **Clarity** — can the agent tell done from not-done? A vague bound ("understanding reached") invites **premature completion**: ending the step before it is genuinely done, attention slipping to _being done_. The visible steps still ahead — the **post-completion steps** — supply the pull; the criterion's clarity is the resistance. Defend in order: **sharpen the bound first** (local and cheap); only if it is irreducibly fuzzy _and_ you observe the rush, hide the later steps by splitting the sequence — and hiding only works across a real context boundary (a hand-off or a subagent dispatch; an inline call leaves the later steps in context and clears nothing).
 - **Demand** — how much it requires. "Every modified model accounted for" forces thorough work where "produce a change list" does not. Demand drives **legwork** — the digging the agent does within the work, latent in the wording rather than written as its own step — and it is not step-bound: "every rule applied" binds a body of flat reference just as "every step done" binds a sequence, which is how an all-reference document still carries an exhaustiveness bar.
@@ -59,6 +61,21 @@ Splitting one document into two spends one of the two loads, so split only when 
 
 - **By sequence** — split a run of steps where the post-completion steps tempt the agent to rush the one in front of it. Keeping them out of view drives more legwork on the current task. Beware the reverse: merging sequences exposes each step's later steps to what follows, inviting premature completion.
 - **By invocation** — skill-specific: see [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md).
+
+## Rules carry a reason
+
+When you write a rule in any document, say when it applies and, where the agent could not guess the reason, why, in one clause. The agent meets cases the author did not list, and the reason is what lets it judge them. A rule nobody can give a reason for is a candidate to delete: no one can tell later whether it is still needed.
+
+## Requiring a sub-agent
+
+When a step of a skill sends work to a sub-agent, require the dispatch only for a reason the skill states. A required dispatch spends a context window and a hand-off whether or not it pays, and the agent that holds the case knows better than the author whether it does. The reasons this repo's skills use:
+
+- a reader who has not seen the work, so its view is not shaped by it;
+- work that runs in parallel;
+- a run that lasts hours;
+- a read wide enough to be cheaper on a smaller model and to crowd a context that has to last.
+
+A skill may state another reason. Otherwise the skill says when a dispatch pays and leaves the choice to the agent. Hiding later steps behind a dispatch (see Steps and completion criteria) states its reason, so it stays.
 
 ## Leading words
 
@@ -80,10 +97,10 @@ You win twice: fewer tokens, and a sharper hook for the agent to hang its thinki
 - Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. **Duplication** — the same meaning in more than one place — costs maintenance and tokens, and inflates a meaning's prominence on the ladder past its real rank. (The accidental inverse of a leading word, which repeats a token on purpose, never the meaning.)
 - The **environment** is a source of truth too — `package.json` scripts, config files, the directory layout, `--help` output — and a document that restates it is a **cache**: a copy of a lookup, earning its load only when the lookup is expensive. Cache what the agent cannot find by looking: the unwritten convention, the reason behind a choice, the gotcha no config confesses. Leave the one-file, one-command lookups to the environment, where they cannot go stale.
 - Check every line for **relevance**: does it still bear on what the document does? A line loses relevance by never bearing on the task (mere exposition, or a branch that should be disclosed) or by going stale as the behaviour or world it describes changes. Shorter documents are easier to keep relevant. Without a pruning discipline the default fate is **sediment**: stale layers that settle because adding feels safe and removing feels risky, until you must core down through them to find what is still live.
-- Hunt **no-ops** sentence by sentence: an instruction the model already obeys by default pays load to say nothing. The test — does it change behaviour versus the default? — is model-relative, not reader-relative: two people disagreeing about a no-op disagree about the default, and settle it by running the document, not by debate. When a sentence fails, delete the whole sentence rather than trim words from it. The test also grades leading words: a word too weak to beat the default (_be thorough_ when the agent is already thorough-ish) is a no-op, and the fix is a stronger word (_relentless_), not a different technique.
+- Hunt **no-ops** sentence by sentence: an instruction the model already obeys by default pays load to say nothing. The test — does it change behaviour versus the default? — is model-relative, not reader-relative: two people disagreeing about a no-op disagree about the default, and settle it by running the document, not by debate. When a sentence fails, delete the whole sentence rather than trim words from it. The test also grades leading words: a word too weak to beat the default (_be thorough_ when the agent is already thorough-ish) is a no-op. The fix is a higher `effort:` pin in the agent's frontmatter, or a completion criterion with more Demand: both change how much work the agent does, where another word changes only the wording.
 
 ## Review
 
-Loading this skill is not running it. After editing a document, read each edited file against the sections above and fix every break: duplication, negation, no-ops, sprawl, a weak pointer, a step with no completion criterion.
+Loading this skill is not running it. After editing a document, read each edited file against the sections above and fix every break: duplication, negation, no-ops, sprawl, a weak pointer, a step with no completion criterion, steps whose order does not matter and that may be skipped with no measurement named, a stronger word offered as a fix, a rule with no condition or reason, a required sub-agent with no stated reason.
 
 Done: each edited file has been read against this skill and its breaks are fixed, before any commit.

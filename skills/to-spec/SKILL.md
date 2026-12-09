@@ -5,7 +5,7 @@ disable-model-invocation: true
 user-invocable: false
 ---
 
-This skill takes the current conversation context and codebase understanding and produces a spec (you may know this document as a PRD). Do NOT interview the user — just synthesize what you already know. A decision the conversation did not settle is not yours to close: read [`grilling/SKILL.md`](../grilling/SKILL.md) and ask it as one round in that format — `/grilling` does not load as a skill — then continue.
+This skill takes the current conversation context and codebase understanding and produces a spec (you may know this document as a PRD). Synthesize what the conversation already settled: the person has answered those questions, and asking them again spends their time on a decision they made. A decision the conversation did not settle is not yours to close: read [`grilling/SKILL.md`](../grilling/SKILL.md) and ask it as one round in that format — `/grilling` does not load as a skill — then continue.
 
 ## Process
 
@@ -73,7 +73,7 @@ For a library, the person is the developer who calls it: call this, and get that
 
 ## User Stories
 
-A LONG, numbered list of user stories. Each user story should be in the format of:
+A numbered list of user stories. Each user story should be in the format of:
 
 1. As an <actor>, I want a <feature>, so that <benefit>
 
@@ -81,7 +81,7 @@ A LONG, numbered list of user stories. Each user story should be in the format o
 1. As a mobile bank customer, I want to see balance on my accounts, so that I can make better informed decisions about my spending
 </user-story-example>
 
-This list of user stories should be extremely extensive and cover all aspects of the feature.
+The list is complete when every person the change affects has a story for each thing the Solution says that person meets.
 
 ## Implementation Decisions
 
@@ -99,7 +99,7 @@ A list of implementation decisions that were made. This can include:
 
 Hold every decision to step 2's width: the smallest change that does the work, and the reason for any new mechanism or guard.
 
-Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
+Name modules and behaviours: a file path or a code snippet goes stale quickly, and a stale one misleads the next reader.
 
 Exception: the `Repository:` line above, and a prototype folder at `.agents/prototypes/<slug>/`, which is named, not inlined. A snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape) may still be inlined within the relevant decision — trim to the decision-rich parts.
 

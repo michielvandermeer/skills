@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-10: Writing standard asks for goals
+`/writing-for-agents` now tells you to give an agent the goal, the reason, and a completion criterion first, and to write ordered steps only where order matters, nothing may be skipped, or a named measurement shows the steps pay. It also asks each rule to say when it applies and why, requires a sub-agent only for a stated reason, and offers a higher effort setting or a stricter completion criterion instead of a stronger word. Before, it pushed steps into every document and offered a louder word for shallow work, and the `/to-spec` template asked for a "LONG", "extremely extensive" list of user stories, which now has a completion criterion.
+
 ## 2026-12-07: Stop rules compare with base
 A Stop rule's limit now compares your change with the base branch as it stands when the run verifies, and a result that differs between runs counts only when it repeats; a fixed number stays only when something else requires it. The Spec check raises an open question when a limit rests on one measurement or a varying result has no run count of at least two, and a halted run reports the figure on both sides. Before, a number measured while the Spec was written could halt a fine change because other work had moved it or a timing had varied.
 
