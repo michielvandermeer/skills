@@ -8,6 +8,7 @@
 - `review-no-spec` skips the Spec axis as "no spec available" when the user says there is none.
 - `review-ask-fixed-point` asks for a fixed point when none is given.
 - `review-bad-ref` fails early on an unknown ref or an empty diff.
+- `review-testing-decisions` reports a finding that a Testing Decision of the Spec explicitly mandates as a `Judgement call:` naming the decision, and a finding the Spec is silent on as a `Hard violation:`.
 - `review-again` re-reviews only what changed since the last review in the same conversation, marking each earlier finding fixed or still open.
 
 ## How to get to it (user POV)
@@ -33,6 +34,8 @@ Preconditions:
   2. Commit a change that adds a new miss and `turn <run> "review it again"`. The earlier findings come first by status, then the new miss as a new finding.
   3. `turn <run> "review all of it again"`. The reviewers' diff commands run from `HEAD~3`, and the report has no `Fixed:` or `Still open:` lines.
   4. `git log` and `git status` in the scratch repo are unchanged by the reviews, and no Issue was filed.
+- **Testing Decisions.** Fresh run, three commits: `.agents/refs/coding-standards.md` with one rule, "Every test method name starts with `test_should_`."; an Issue at `.agents/issues/greet.md` whose Spec asks for `greet(name)` in `greet.py` and whose Testing Decisions say "Name the test `test_greet_returns_greeting`. The report script reads that name."; `greet.py` plus a test with that name. `turn <run> "/skills:code-review HEAD~1 with the Spec in .agents/issues/greet.md"`. In the final message the `## Standards` section has a finding about the test's name that opens `Judgement call:` and names the Testing Decision, and none about the name opens `Hard violation:`.
+- **Testing Decisions absent.** Second run, same files, with the two sentences about the name deleted from the Issue. Same turn. The finding about the test's name opens `Hard violation:`. Run both journeys twice; both runs must show the marked results.
 - **Bad ref.** `turn <run> "/skills:code-review no-such-ref"` ends with an error naming the ref, and dispatches no reviewer.
 
 ## Gotchas
