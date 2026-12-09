@@ -159,7 +159,7 @@ _Avoid_: explainer, explainer video, visual
 ### Sessions
 
 **Driving session**:
-The main agent session a user invokes a skill in. It orchestrates and holds the low-resolution view; it delegates detail work to sub-agents so its context stays small.
+The main agent session a user invokes a skill in: the one that talks with the user and dispatches the skill's sub-agents.
 
 **Design tree**:
 The shape a `/grilling` session maps: every decision branching into the decisions that hang off it.
@@ -191,7 +191,7 @@ The closing round of a `/grilling` session once the Frontier is empty: the settl
 _Avoid_: recap, summary, closing round, confirmation round
 
 **Explorer**:
-The read-only sub-agent (`skills:explorer`) a Driving session dispatches with named fact questions about the code. The session carries its report, never the files it read.
+The read-only sub-agent (`skills:explorer`) a **Driving session** dispatches with named fact questions about the code, and which answers with a report.
 _Avoid_: scout, researcher, background reader
 
 **Direction**:

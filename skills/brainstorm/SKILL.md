@@ -23,7 +23,7 @@ Before the first message, read [`technical-writing/SKILL.md`](../technical-writi
 
 ### 1. Map the code
 
-Dispatch one `skills:explorer` with named questions: which parts of the code the problem touches, what they do today, and what limits them. Carry its report, never the files ([ADR-0027](../../docs/adr/0027-grilling-facts-come-from-explorers.md)); every fact from the code arrives through it, for the whole run. When the problem touches no code in this repository, the report says so and the run goes on.
+Dispatch one `skills:explorer` with named questions: which parts of the code the problem touches, what they do today, and what limits them. Carry its report, never the files ([ADR-0027](../../docs/adr/0027-a-grilling-session-reads-code-itself-or-sends-an-explorer.md)); every fact from the code arrives through it, for the whole run. When the problem touches no code in this repository, the report says so and the run goes on.
 
 Done when the report has landed.
 
