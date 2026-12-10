@@ -13,12 +13,12 @@ My answers reshape the tree. Recompute the frontier before each round.
 
 ## Facts, decisions, declarations
 
-Finding *facts* is your job, never mine — and it is a sub-agent's job, never your own context's ([ADR-0027](../../docs/adr/0027-a-grilling-session-reads-code-itself-or-sends-an-explorer.md)):
+Finding *facts* is your job, never mine ([ADR-0027](../../docs/adr/0027-a-grilling-session-reads-code-itself-or-sends-an-explorer.md)):
 
-- Read `CONTEXT.md`, the ADRs, and the brief we start from yourself, an Issue's comments included; every fact from the code arrives as an **explorer**'s report (a `skills:explorer`, a read-only sub-agent, sent with named questions).
-- Dispatch the explorer with the questions it must answer, wait for it however long that takes, and carry its report rather than the files. A running exploration is an unsettled prerequisite, and a round posted before it lands is built on guesses.
-- Scope needs no facts from the code, so round 1 may go out while explorers run when it asks only scope.
-- Before a declaration or question that changes what a page lets a person do — drops, adds, or restricts a field, control, or action — the explorer's questions include that page's markup: the controls it renders, not only what the code behind it stores or accepts. A report that covers only the code behind the page leaves that declaration unsettled.
+- Read `CONTEXT.md`, the ADRs, and the brief we start from yourself, an Issue's comments included.
+- For a fact from the code, you choose how to get it. Read the file yourself when you can name it, such as one my request or an earlier report names. Send an **explorer** (a `skills:explorer`, a read-only sub-agent) with named questions when the read spans many files: that read costs less on the explorer's smaller model, and it stays out of a context that has to last the whole session. Between those two cases, decide by that reason. Carry what the read found rather than the files.
+- A round that needs a fact a running explorer was sent for waits for its report, however long that takes: a round built on a guess is rebuilt. A running exploration is an unsettled prerequisite. A round that needs nothing from it, such as one that asks only about scope, may go out while it runs, so round 1 may go out for scope alone.
+- Before a declaration or question that changes what a page lets a person do — drops, adds, or restricts a field, control, or action — whoever does the read covers that page's markup: the controls it renders, not only what the code behind it stores or accepts. A read that covers only the code behind the page leaves that declaration unsettled.
 - A report that lands after a round is posted waits silently for the next round.
 - Before a declaration or question that changes code that looks deliberate, such as a guard, a limit, a workaround, or an odd special case, with nothing read so far saying why it is there, run the `/why` skill on that code. Its Preserve, Change, Avoid, and Risk lists settle facts, and a reason it could not find is a question for me.
 - A fact only I hold — who the contracting party is, what a price should be — is a question, with a line saying why you could not find it.

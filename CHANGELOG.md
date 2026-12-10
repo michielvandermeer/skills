@@ -3,6 +3,9 @@
 ## 2026-12-10: Land verifies only on shared files
 `/implement` now sends a second Verifier after the rebase at land only when the work that landed meanwhile changes a file the run's own change also changes; otherwise the run lands on its last Verify and the final report names the skipped range. `/code-review` and the run's Review now read the Spec's Testing Decisions as well as its Implementation Decisions, so a Hard violation that either asks for is a Judgement call that names the decision. Before, every rebase over new code cost a Verify of about 15 minutes, and the Review sent the run back for a test rule your Spec had already decided.
 
+## 2026-12-10: Sessions read named files themselves
+`/grill-with-docs`, `/brainstorm`, and `/explain` now read a file themselves when they can name it, and send an Explorer only when the read spans many files; a Round that needs a fact a running Explorer was sent for waits for its report. `python benchmark/recount_grilling.py` counts how grilling sessions use Explorers, so the change can be compared with the figures before it. Before, these sessions could read no code and waited minutes on an Explorer for a fact in a file you had already named.
+
 ## 2026-12-10: Writing standard asks for goals
 `/writing-for-agents` now tells you to give an agent the goal, the reason, and a completion criterion first, and to write ordered steps only where order matters, nothing may be skipped, or a named measurement shows the steps pay. It also asks each rule to say when it applies and why, requires a sub-agent only for a stated reason, and offers a higher effort setting or a stricter completion criterion instead of a stronger word. Before, it pushed steps into every document and offered a louder word for shallow work, and the `/to-spec` template asked for a "LONG", "extremely extensive" list of user stories, which now has a completion criterion.
 

@@ -13,6 +13,6 @@ The session used to read no code at all. A count of 55 grilling sessions from 20
 
 ## Consequences
 
-- Nothing stops a session from walking many files itself. A later count of the session logs shows whether sessions began to. The figures to compare with: Explorers took 72% of a session's tokens, 5 of 55 sessions posted a Round while an Explorer ran, and the main session opened code in 31 of 55.
+- Nothing stops a session from walking many files itself. A later count of the session logs, `benchmark/recount_grilling.py`, shows whether sessions began to. The figures to compare with: Explorers took 72% of a session's tokens, 5 of 55 sessions posted a Round while an Explorer ran, and the main session opened code in 31 of 55.
 - A fact only the user holds is a question, with a line saying why it could not be found.
 - A report that lands after a Round is posted waits for the next Round.

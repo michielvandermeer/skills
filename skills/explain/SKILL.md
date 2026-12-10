@@ -24,7 +24,7 @@ Before writing anything a person reads (the confirmation, labels, page text, nar
 
 ### 1. Gather the facts
 
-- **Repo topic**: dispatch `skills:explorer` agents, briefed as [EXPLORE.md](EXPLORE.md) says. A topic inside one module gets one explorer. A topic that spans several modules or services gets two to four, all in one message, each on its own angle of the topic, such as the entry points, the data, or one service. Carry their reports, never the files. Where two reports disagree, read the code they cite and settle it. Every box, arrow, and claim traces to a file a report names.
+- **Repo topic**: read the files yourself when you can name them. Send `skills:explorer` agents, briefed as [EXPLORE.md](EXPLORE.md) says, when the topic spans many: that read costs less on the explorer's smaller model, and it stays out of a context that has to last the whole run ([ADR-0027](../../docs/adr/0027-a-grilling-session-reads-code-itself-or-sends-an-explorer.md)). Between those two cases, decide by that reason. When you send explorers, a topic inside one module gets one; a topic that spans several modules or services gets two to four, all in one message, each on its own angle of the topic, such as the entry points, the data, or one service. Carry what the read found, never the files. Where two reports disagree, read the code they cite and settle it. Every box, arrow, and claim traces to a file you read or a report names.
 - **Outside idea** — well-known material comes from your own knowledge. Check anything recent, niche, or numeric against primary sources on the web.
 
 Keep the sources as you go: files for a repo topic, links for anything looked up.

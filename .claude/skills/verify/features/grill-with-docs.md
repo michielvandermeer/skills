@@ -6,7 +6,7 @@
 
 - `grill-rounds` asks the questions as a numbered set separated by `---`, lettering options only on a closed choice, and waits.
 - `grill-docs` writes `CONTEXT.md` before the next round, and `docs/adr/NNNN-slug.md` when a decision passes the ADR tests.
-- `grill-explorer` sends every question about the code to a `skills:explorer` agent instead of asking the user.
+- `grill-explorer` gets each fact about the code itself instead of asking the user: a file the request names is read by the session, a read across many files goes to a `skills:explorer`, and no Round that leans on a running Explorer's report is posted before it lands.
 - `grill-spec` ends a confirmed change in a Spec on `.agents/issues/<slug>.md`, status `ready-for-agent`, in one commit with the docs, after a `skills:cold-reader` explain-back and then a `skills:validator` check that tries what the Spec calls already true. A failed check is asked as one more round, and the Spec is written only after a fresh Validator names none.
 - `grill-no-change` ends without a Spec, closing the starting Issue as not planned.
 
@@ -30,6 +30,14 @@ Preconditions:
 - **Outside check.** Read the Spec in `.agents/issues/<slug>.md`. Every sentence about the close-options decision states the option answered in the session, and none allows the other. Judge it against that answer in the transcript, not against the Cold reader list.
 - **Proof.** The scratch repo has one commit staging, by name, `CONTEXT.md`, any ADR, and `.agents/issues/<slug>.md` with `Status: ready-for-agent` and the Spec's sections. Each setup condition and expected result in How to Verify It is marked `(changes)` or `(already true)`. When the Spec had a part to try, Further Notes holds a `Tried <date> on <branch> at <commit>:` block with no `failed` line, and `git worktree list` in the scratch repo shows no `validate-` copy. The summary shows a `skills:cold-reader` dispatch before a `skills:validator` dispatch, and no `/maintenance-retro` run.
 - **No change.** In another run, answer the read-back with a plan that drops the work. No Spec is written; the final message says why.
+
+- **Code facts.** In a run whose scratch repo, committed before the first turn, holds `limits.py` with the one line `MAX_EXPORTS = 7` and a folder `handlers/` with 24 files `h01.py` to `h24.py`. Each holds one function that saves a record; five check their input before they save, each written a different way so that no single search finds all five. Run `verify.py turn <run> "/skills:grill-with-docs Raise MAX_EXPORTS in limits.py to 10, and make every handler under handlers/ check its input before it saves."`. Answer each Round that asks only about scope with the recommended answers, until a Round states facts from the code. Read the transcript for these marks:
+  - **Own read.** The main session's own tool calls include a read of `limits.py` before that Round.
+  - **Explorer.** The turn summary lists at least one `skills:explorer` under `agents dispatched this turn`, and its prompt asks about the handlers.
+  - **No Round while it runs.** No `## Round` heading appears in the main session's messages between that dispatch and its report.
+  - **Facts match.** The Round says the limit is 7 today and names the handlers that lack a check, both matching the files.
+
+  The answers come from a model: judge two runs, and the journey passes when both show the marks.
 
 ## Gotchas
 

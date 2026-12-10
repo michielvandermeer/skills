@@ -29,6 +29,7 @@ import plugin_windows  # noqa: E402
 import record  # noqa: E402
 import recount  # noqa: E402
 import recount_compaction  # noqa: E402
+import recount_grilling  # noqa: E402
 import recount_startup  # noqa: E402
 import replay  # noqa: E402
 import run  # noqa: E402
@@ -487,6 +488,82 @@ class RecountTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(HERE / "recount.py"), "--bogus"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 1)
         self.assertIn("Usage: python benchmark/recount.py [log-root]", result.stderr)
+
+
+class RecountGrillingTests(unittest.TestCase):
+    """Hand-counted from fixtures/recount_grilling/: three project folders and 14 main logs, 13 of them grilling sessions.
+    Explorer share (summed, largest context) and the figures, per session:
+      s-none 0, 0; no Round, no read          s-round .7188, .8266; Round 1 between dispatch and result, Round 2 after
+      s-after .5, .6667; Round after the result   s-code .75, .75; Read of a .py   s-md .25, .25; only Markdown read
+      s-two .75, .8571; Round between one result and the other's   s-other 0, 0; Round while a Plan agent ran
+      s-cache .3333, .5; reads under the plugin cache and the memory folder   s-json .6667, .6667; cat of a .json
+      s-old 0, 0; Read of a .py, begins 2026-10-01   s-typed-not: brainstorm was typed, so it is not counted
+      s-bg .4, .75; background Explorer, Round 1 after the launch result and before its task notification, Round 2 after
+      s-bg-after .5, .75; Round only after the task notification   s-bg-lost .5, .75; no notification, so the call ends at the launch result
+    proj-a holds the first six and the three s-bg, proj-b the next four (from 2026-11-07), proj-c s-old."""
+    FIXTURES = HERE / "fixtures" / "recount_grilling"
+
+    @staticmethod
+    def figures(roots, since=0):
+        counts = recount_grilling.count(recount_grilling.read_sessions(roots, since))
+        return {key: round(value, 4) for key, value in counts.items()}
+
+    def cli(self, *args):
+        return subprocess.run([sys.executable, str(HERE / "recount_grilling.py"), *args],
+                              capture_output=True, text=True, check=True).stdout
+
+    def test_a_folder_of_project_folders_prints_the_three_figures(self):
+        self.assertEqual(self.cli(str(self.FIXTURES)),
+                         "grilling sessions 13\n"
+                         "explorer share of tokens, median: 67% by largest context, 50% by summed tokens\n"
+                         "sessions with a Round while an Explorer ran: 3/13 (23%)\n"
+                         "sessions where the main session read code: 3/13 (23%)\n")
+
+    def test_one_project_folder_and_several_roots(self):
+        self.assertEqual(self.figures([self.FIXTURES / "proj-a"]),
+                         {"sessions": 8, "share_largest": 0.75, "share_summed": 0.5,
+                          "round_while_explorer": 2, "read_code": 1})
+        self.assertEqual(self.figures([self.FIXTURES / "proj-b", self.FIXTURES / "proj-c"]),
+                         {"sessions": 5, "share_largest": 0.5, "share_summed": 0.3333,
+                          "round_while_explorer": 1, "read_code": 2})
+
+    def test_since_keeps_sessions_that_begin_on_or_after_the_date(self):
+        root = str(self.FIXTURES)
+        self.assertEqual(self.cli("--since", "2026-11-07", root),
+                         "grilling sessions 4\n"
+                         "explorer share of tokens, median: 58% by largest context, 50% by summed tokens\n"
+                         "sessions with a Round while an Explorer ran: 1/4 (25%)\n"
+                         "sessions where the main session read code: 1/4 (25%)\n")
+        self.assertEqual(self.cli("--since", "2026-11-10", root).splitlines()[0], "grilling sessions 1")  # begins 09:00 that day
+
+    def test_no_session_found_prints_zero_counts(self):
+        self.assertEqual(self.cli("--since", "2026-11-11", str(self.FIXTURES)),
+                         "grilling sessions 0\n"
+                         "explorer share of tokens, median: 0% by largest context, 0% by summed tokens\n"
+                         "sessions with a Round while an Explorer ran: 0/0 (0%)\n"
+                         "sessions where the main session read code: 0/0 (0%)\n")
+
+    def test_a_shell_command_reads_code_only_when_it_prints_a_file(self):
+        commands = {
+            "cat src/app.py": 1, "head -n 20 src/app.py": 1, "tail -n 5 src/app.py": 1, "sed -n '1,5p' src/app.py": 1,
+            "cd src && cat docs.md app.py": 1, "cat docs/a.md": 0, "sed -i s/a/b/ src/app.py": 0,
+            "cat <<EOF > src/new.py": 0, "grep -rn limit src/app.py": 0, "rg limit src": 0, "ls src": 0, "find src -name x": 0,
+        }
+        for command, expected in commands.items():
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as tmp:
+                log = [{"type": "user", "timestamp": "2026-11-01T08:00:00Z", "message": {"role": "user", "content":
+                        "<command-name>/grill-with-docs</command-name>"}},
+                       {"type": "assistant", "timestamp": "2026-11-01T08:00:01Z", "message": {"role": "assistant", "content": [
+                        {"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": command}}]}}]
+                (Path(tmp) / "s.jsonl").write_text("\n".join(json.dumps(r) for r in log), encoding="utf-8")
+                self.assertEqual(self.figures([tmp])["read_code"], expected)
+
+    def test_a_bad_flag_prints_usage_and_fails(self):
+        for args in (["--bogus"], ["--since"], ["--since", "2026-13-40"]):
+            with self.subTest(args=args):
+                result = subprocess.run([sys.executable, str(HERE / "recount_grilling.py"), *args], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Usage: python benchmark/recount_grilling.py [--since YYYY-MM-DD] [log-root ...]", result.stderr)
 
 
 class RecountWindowTests(unittest.TestCase):

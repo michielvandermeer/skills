@@ -23,9 +23,9 @@ Before the first message, read [`technical-writing/SKILL.md`](../technical-writi
 
 ### 1. Map the code
 
-Dispatch one `skills:explorer` with named questions: which parts of the code the problem touches, what they do today, and what limits them. Carry its report, never the files ([ADR-0027](../../docs/adr/0027-a-grilling-session-reads-code-itself-or-sends-an-explorer.md)); every fact from the code arrives through it, for the whole run. When the problem touches no code in this repository, the report says so and the run goes on.
+Find which parts of the code the problem touches, what they do today, and what limits them. Read the code yourself when the problem names it. Send one `skills:explorer` with those questions when the code to read spans many files: that read costs less on the explorer's smaller model, and it stays out of a context that has to last the whole run ([ADR-0027](../../docs/adr/0027-a-grilling-session-reads-code-itself-or-sends-an-explorer.md)). Carry your code notes, never the files, for the whole run. When the problem touches no code in this repository, say so and go on.
 
-Done when the report has landed.
+Done when you can say which parts of the code the problem touches, what they do today, and what limits them, and any explorer you sent has reported.
 
 ### 2. Frame
 
@@ -40,7 +40,7 @@ Done when every angle is named and no reading that would change the Directions i
 
 ### 3. Fan out
 
-Dispatch one general-purpose sub-agent per angle, all in parallel, on your own model and effort. Each brief carries the problem, the constraints, the explorer report, its angle, and this instruction: produce one Direction that differs as much as possible from the obvious answer, unbound by what the code does today. Keep each brief's examples inside its own angle: a tool or technique one brief names, no other brief names. Any agent may search the web when its Direction depends on an outside tool or technique, and names what it found as sources.
+Dispatch one general-purpose sub-agent per angle, all in parallel, on your own model and effort. Each brief carries the problem, the constraints, the code notes from step 1, its angle, and this instruction: produce one Direction that differs as much as possible from the obvious answer, unbound by what the code does today. Keep each brief's examples inside its own angle: a tool or technique one brief names, no other brief names. Any agent may search the web when its Direction depends on an outside tool or technique, and names what it found as sources.
 
 Each agent returns one **card**:
 
@@ -77,7 +77,7 @@ Done when the user has kept Directions or stopped.
 
 Each kept Direction becomes its own Issue in `needs-grilling`, titled for the Direction. Starting from an Issue, the kept Direction with the lowest card number rewrites that Issue's body and sets its status; file every other kept Direction as a new Issue.
 
-Fill the sections `/validate-spec` checks on a `needs-grilling` Issue. Write prose about behaviour and reasons; file paths, names from the code, and code blocks stay on the explorer report, since `/validate-spec` flags them on a `needs-grilling` Issue. Under a section name that is not plain words, such as Decisions (locked), add one line saying what the section holds.
+Fill the sections `/validate-spec` checks on a `needs-grilling` Issue. Write prose about behaviour and reasons; file paths, names from the code, and code blocks stay in the code notes, since `/validate-spec` flags them on a `needs-grilling` Issue. Under a section name that is not plain words, such as Decisions (locked), add one line saying what the section holds.
 
 - **Motivation** — the problem, why this Direction, links to the outside sources it relies on, and the title of each other Issue kept in this run.
 - **Goal**

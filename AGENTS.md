@@ -9,7 +9,7 @@ This repo *is* the skills. Every change is prose in a `SKILL.md` or a supporting
 - Search early. Quote exact errors.
 - Ask when blocked, or when the design has more than one reasonable path.
 - Telegraph style in replies and agent docs: drop filler and grammar.
-- The main session orchestrates: unless the task is trivial, delegate exploring, implementing, testing and reviewing to subagents, at a model and effort that fit the task.
+- The main session orchestrates. Delegate work that runs in parallel, needs a reader who has not seen the work, or reads more than the main session needs again, at a model and effort that fit the task. When you know which file or command holds the answer, look it up yourself.
 - [judgement] Prefer small diffs over broad refactors. Keep files under ~500 lines; tests may exceed it. Add an abstraction only once a second use exists. Ship no backward-compat shim unless real consumers or persisted data need one.
 
 ## Changing this repo

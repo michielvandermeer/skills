@@ -1,0 +1,2 @@
+{"type": "user", "timestamp": "2026-11-04T08:00:01.000Z", "uuid": "u1", "message": {"role": "user", "content": "fixture"}}
+{"type": "assistant", "timestamp": "2026-11-04T08:00:02.000Z", "uuid": "a2", "requestId": "req-c1-0", "message": {"id": "c1-0", "role": "assistant", "model": "claude-sonnet-4", "content": [{"type": "text", "text": "fixture"}], "usage": {"input_tokens": 300, "output_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}}}
