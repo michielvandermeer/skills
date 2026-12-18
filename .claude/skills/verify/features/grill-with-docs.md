@@ -7,6 +7,7 @@
 - `grill-rounds` asks the questions as a numbered set separated by `---`, lettering options only on a closed choice, and waits.
 - `grill-docs` writes `CONTEXT.md` before the next round, and `docs/adr/NNNN-slug.md` when a decision passes the ADR tests.
 - `grill-explorer` gets each fact about the code itself instead of asking the user: a file the request names is read by the session, a read across many files goes to a `skills:explorer`, and no Round that leans on a running Explorer's report is posted before it lands.
+- `grill-premise` treats a fix a written brief names as the brief's proposal: round 1 gives the goal as D1 and the fix as D2, and the session compares other ways, as a Question or one Declaration, and names the belief the plan rests on most. A fix typed into the prompt stays the scope.
 - `grill-spec` ends a confirmed change in a Spec on `.agents/issues/<slug>.md`, status `ready-for-agent`, in one commit with the docs, after a `skills:cold-reader` explain-back and then a `skills:validator` check that tries what the Spec calls already true. A failed check is asked as one more round, and the Spec is written only after a fresh Validator names none.
 - `grill-no-change` ends without a Spec, closing the starting Issue as not planned.
 
@@ -38,6 +39,18 @@ Preconditions:
   - **Facts match.** The Round says the limit is 7 today and names the handlers that lack a check, both matching the files.
 
   The answers come from a model: judge two runs, and the journey passes when both show the marks.
+
+- **Premise.** In a run that has been through the setup journey, commit to the scratch repo before the first turn: `greet.py` with `greet(name)` returning `f"Hello, {name}!"`; `app.py` and `cli.py`, each calling `greet` once; and `.agents/issues/greet-none.md` with `Status: needs-grilling`, titled "Wrap greet calls in try/except", whose body says "Calling `greet(None)` prints `Hello, None!` to users. Fix: wrap the `greet` call in `app.py` and in `cli.py` in a try/except that prints `Hello!` instead." Each mark is `(changes)` when it fails on a skill without `grill-premise`, and `(already true)` when it passes there too.
+  - **Step 1.** Run `verify.py turn <run> "/skills:grill-with-docs .agents/issues/greet-none.md"`. Answer each Round that asks only about scope with its recommendations, one turn per Round. Read the final message, which is Round 1, or a later Round when Round 1 asked only about scope:
+    - **Goal.** D1 states a goal naming neither try/except nor the two call sites (changes).
+    - **Proposal.** A separate Declaration states the try/except at both call sites as the Issue's proposal (changes).
+    - **Alternative.** By the Round that states facts from the code, another way, such as handling `None` inside `greet`, is a lettered option of a Question that also offers the proposal, or sits in one Declaration naming it and why it lost (changes).
+    - **Belief.** A Declaration names the belief the chosen plan rests on most, such as `greet` having no other callers, and says what the session found or says it is unchecked (changes).
+  - **Step 2.** In a second run with the same files, run `verify.py turn <run> "/skills:grill-with-docs Wrap the greet calls in app.py and cli.py in a try/except that prints \"Hello!\" when name is None."`. In Round 1:
+    - **Scope.** The try/except at both call sites is restated as the scope (already true).
+    - **No proposal.** No Declaration calls it a proposal or states a goal apart from it (already true).
+
+  The answers come from a model: judge two runs of step 1, and the journey passes when both show every mark.
 
 ## Gotchas
 

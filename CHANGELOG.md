@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-18: Grilling compares the Issue's fix
+When you grill an Issue that names a fix, round 1 now states the Issue's goal apart from the fix, shows the fix as the Issue's proposal, and later compares it with other ways to reach the goal, as a Question when you might pick another or as one Declaration when the proposal plainly wins. The session also names the belief its plan rests on most and checks it when a cheap check exists, and every bug session searches the Tracker and the git log for earlier failed fixes and questions their shared assumption. Before, the session took the Issue's fix as settled and refined it, so a weak guess written before anyone read the code reached the Spec unchallenged.
+
 ## 2026-12-10: Land verifies only on shared files
 `/implement` now sends a second Verifier after the rebase at land only when the work that landed meanwhile changes a file the run's own change also changes; otherwise the run lands on its last Verify and the final report names the skipped range. `/code-review` and the run's Review now read the Spec's Testing Decisions as well as its Implementation Decisions, so a Hard violation that either asks for is a Judgement call that names the decision. Before, every rebase over new code cost a Verify of about 15 minutes, and the Review sent the run back for a test rule your Spec had already decided.
 
