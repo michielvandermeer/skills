@@ -11,7 +11,7 @@ effort: high
 
 Turn a vague problem into Issues by **diverging** first: lay out very different **Directions** side by side, each from its own angle, so the set spreads rather than clusters around the first thought.
 
-The input is the problem in plain words, or a reference to an Issue still too loose to grill. Read `CONTEXT.md` and the ADRs covering the area yourself.
+The input is the problem in plain words, or a reference to an Issue still too loose to grill. Read `CONTEXT.md`, the Vision, and the ADRs covering the area yourself. [VISION-FORMAT.md](../domain-modeling/VISION-FORMAT.md) says which files of the Vision to read. This run never writes it.
 
 Issues live in the repo's **Tracker**: carry out each operation on one — file, read, list, rewrite, set status, comment, link, close — as `.agents/refs/tracker.md` says, or as [setup/LOCAL.md](../setup/LOCAL.md) says when the repo has no ref.
 

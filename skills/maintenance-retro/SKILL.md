@@ -15,7 +15,7 @@ Issues live in the repo's **Tracker**: carry out each operation on one — file,
 
 ## Window
 
-The **Window** is the last 100 sessions in this repo, or what the argument names. Find them in the logs [maintenance-learn-habits/SESSION-LOGS.md](../maintenance-learn-habits/SESSION-LOGS.md) names. Every top-level session counts, this one included when it did work before `/maintenance-retro` started. Skip a session that did nothing but run this skill, under this name or an earlier one.
+The **Window** is the last 100 sessions in this repo, or what the argument names. Find them in the logs [maintenance-retro/SESSION-LOGS.md](SESSION-LOGS.md) names. Every top-level session counts, this one included when it did work before `/maintenance-retro` started. Skip a session that did nothing but run this skill, under this name or an earlier one.
 
 A Window of fewer than three sessions stops here: say how many it held, and that three is the minimum.
 

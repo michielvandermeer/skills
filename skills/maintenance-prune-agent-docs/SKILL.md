@@ -26,13 +26,13 @@ Covered files are tracked files, of four kinds:
 - **Coding standards**: the standards documents [`code-review/SKILL.md`](../code-review/SKILL.md) finds under **Identify the standards sources**. One the root file links is still a Coding standard.
 - **Linked docs**: every other text document inside the repo that the root file links or names by path. The links inside a linked doc are not followed.
 
-ADRs, every `CONTEXT.md`, the host's global agent files, and the skills a repo ships as a plugin are never covered.
+ADRs, every `CONTEXT.md` and `VISION.md`, the host's global agent files, and the skills a repo ships as a plugin are never covered.
 
 Done: every covered file is listed with its kind.
 
 ## Window
 
-The **Window** is the last 100 sessions in this repo, or what the argument names. Find them in the logs [maintenance-learn-habits/SESSION-LOGS.md](../maintenance-learn-habits/SESSION-LOGS.md) names. Every top-level session counts, this one included when it did work before `/maintenance-prune-agent-docs` started. Skip a session that did nothing but run this skill, and one whose working directory sits in a `prune-replicates-` folder: a Replicate whose transcript a run left behind.
+The **Window** is the last 100 sessions in this repo, or what the argument names. Find them in the logs [maintenance-retro/SESSION-LOGS.md](../maintenance-retro/SESSION-LOGS.md) names. Every top-level session counts, this one included when it did work before `/maintenance-prune-agent-docs` started. Skip a session that did nothing but run this skill, and one whose working directory sits in a `prune-replicates-` folder: a Replicate whose transcript a run left behind.
 
 A Window of fewer than three sessions stops here: say how many it held, and that three is the minimum.
 
@@ -100,7 +100,7 @@ Done: each of those closed Issues is judged a candidate or not, and either each 
 | B, domain | Root file, linked docs | Linked docs, when B does not beat C |
 | C, minimal | Root file | Nothing |
 
-Every `CONTEXT.md` and the Coding standards are in all three. Work the sets out per task, applying [Covered files](#covered-files) to that task's start commit. A comparison whose larger set adds no files there is skipped, and a set identical to its neighbour runs once. Each set that runs gets three Replicates.
+Every `CONTEXT.md` and `VISION.md`, and the Coding standards, are in all three. Work the sets out per task, applying [Covered files](#covered-files) to that task's start commit. A comparison whose larger set adds no files there is skipped, and a set identical to its neighbour runs once. Each set that runs gets three Replicates.
 
 When every comparison of every task is skipped, there is nothing to evaluate: go to [Finish](#finish) and say so.
 

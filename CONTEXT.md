@@ -205,14 +205,6 @@ _Avoid_: option, approach, alternative, candidate
 **Altitude**:
 How deep a Round grills: high on goals, behaviour, and edge cases, low on technology and structure. A session starts high and goes low once the goal is clear enough to judge a candidate option against it. Raised by turning Questions into Declarations, lowered when the user asks for detail. It bottoms out at the functional decisions, which stay Questions however high it goes.
 
-**Grilling profile**:
-One person's **Habits** in one repo, learned only from their grilling sessions in that repo and kept there at `.agents/refs/profiles/<name>.md`, so it travels with git to everyone who works there. The same person may have different Habits in different repos. A grilling session reads every profile in the repo to predict which option each person would pick. A profile changes only when a person types `/maintenance-learn-habits`.
-_Avoid_: user profile, preferences, persona, agent memory
-
-**Habit**:
-A pattern in how one person answers grilling **Questions**, stated as a rule that names the kind of question it applies to — such as widening a change to every related area when asked where it should stop — with how many sessions support it and when it was last seen. A corrected fact about the domain is not a Habit; it belongs in the glossary or an ADR.
-_Avoid_: preference, tendency, pattern, choice
-
 **Owned file**:
 A file this git repository contains in its working tree as its own file. Not a cached plugin copy, and not a file in the user config tree.
 _Avoid_: in-scope file, workspace file
@@ -222,7 +214,7 @@ Suggestions for the agent's environment drawn from a **Window** of past sessions
 _Avoid_: postmortem, wrap-up, retro as a meeting
 
 **Window**:
-The past sessions in this repo that one `/maintenance-retro`, `/maintenance-learn-habits`, or `/maintenance-prune-agent-docs` run reads, on every host. Named in the argument as free text, such as `past week` or `last 50`; with no argument, the last 100. A `/maintenance-learn-habits` Window counts only grilling sessions. A `/maintenance-retro` or `/maintenance-prune-agent-docs` Window counts every top-level session and must hold at least three.
+The past sessions in this repo that one `/maintenance-retro`, `/maintenance-prune-agent-docs`, or `/vision` run reads, on every host. Named in the argument as free text, such as `past week` or `last 50`. A `/maintenance-retro` or `/maintenance-prune-agent-docs` Window counts every top-level session, is the last 100 with no argument, and must hold at least three. A `/vision` Window counts only grilling sessions.
 _Avoid_: range, batch, session list
 
 **Lesson**:
@@ -370,7 +362,7 @@ A **Covered file** or tool configuration that has uncommitted changes when a `/m
 _Avoid_: locked file, dirty file, skipped file
 
 **Instruction set**:
-One of the three selections of a repo's agent-facing text that a `/maintenance-prune-agent-docs` eval builds a task under. A, all text, holds the root `AGENTS.md` or `CLAUDE.md`, the docs it links to, and the project skills; B, domain, drops the project skills; C, minimal, keeps the root file alone. Every `CONTEXT.md` and the **Coding standards** are in all three.
+One of the three selections of a repo's agent-facing text that a `/maintenance-prune-agent-docs` eval builds a task under. A, all text, holds the root `AGENTS.md` or `CLAUDE.md`, the docs it links to, and the project skills; B, domain, drops the project skills; C, minimal, keeps the root file alone. Every `CONTEXT.md`, every **Vision**, and the **Coding standards** are in all three.
 _Avoid_: arm, variant, ablation, config
 
 **Described task**:

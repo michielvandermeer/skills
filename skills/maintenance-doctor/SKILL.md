@@ -29,10 +29,10 @@ When a root `CONTEXT-MAP.md` exists, read [MULTI-CONTEXT.md](MULTI-CONTEXT.md) b
 | Issue, Map, and Decision ticket | `.agents/issues/`, in [setup/LOCAL.md](../setup/LOCAL.md)'s shape — in a repo with no Tracker ref |
 | ADR | `docs/adr/<NNNN>-<slug>.md`, or a context's own `docs/adr/` in a multi-context repo |
 | Coding standards (also contribution guidelines) | `.agents/refs/<slug>.md` |
-| Grilling profile | `.agents/refs/profiles/<name>.md` |
+| Vision | `VISION.md` beside `CONTEXT.md` |
 | Prototype | `.agents/prototypes/<slug>/` |
 
-In a multi-context repo, every location above except ADR, Coding standards, and Grilling profile gains a context subfolder after its kind folder, as [MULTI-CONTEXT.md](MULTI-CONTEXT.md) sets out. Specs, Ideas, and refinements have no location of their own: each converts to an Issue — see below.
+In a multi-context repo, every location above except ADR, Coding standards, and Vision gains a context subfolder after its kind folder, as [MULTI-CONTEXT.md](MULTI-CONTEXT.md) sets out. Specs, Ideas, and refinements have no location of their own: each converts to an Issue — see below.
 
 ### Mechanical moves
 
@@ -45,6 +45,7 @@ Classify each remaining document by what it actually contains. Filename and curr
 - **Spec** (also plan and PRD): has (or is clearly meant to have) sections like Problem Statement, Solution, How to Verify It, User Stories, Implementation Decisions, Testing Decisions, Out of Scope — the `/to-spec` template — or a `Status:` line with a triage role plus prose describing a feature to build.
 - **Idea**: has sections like Motivation, Goal, Decisions (locked), Out of scope, Open questions — the shape `/validate-spec` checks on an Issue in `needs-grilling`. Looser and earlier-stage than a Spec; no implementation detail.
 - **ADR**: the shape in [domain-modeling/ADR-FORMAT.md](../domain-modeling/ADR-FORMAT.md) — a short title plus 1-3 sentences of context/decision/why, with or without a `status:` line, optionally Considered Options or Consequences. Usually sequentially numbered. The ADRs pass below strips any status line once the ADR lands.
+- **Vision**: the shape in [domain-modeling/VISION-FORMAT.md](../domain-modeling/VISION-FORMAT.md) — a title ending `: Vision`, with a `**For**:` line or lists of rules in bold. Move it, and leave its text as it is in every pass, because a person agreed to every line.
 - **Coding standards**: documents how code should be written or how the repo/team works, contribution guidelines included. Common filenames: `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `STYLEGUIDE.md`.
 - **Old refinement**: the legacy refinement shape — Intent, How it works today, In scope, Out of scope, Prototype, Open Questions — or an older variant: Introduction, Use cases, Scope, Notes, and older still a Technical details section. Functional throughout, with no implementation decisions and no `Status:` line. It is a source only, and it converts to an Issue (below).
 - **Issue**: a `Category:` line and a `Status:` line near the top.
@@ -100,6 +101,8 @@ Done when every Issue left describes work the codebase does not have yet.
 ## ADRs
 
 Read every ADR in every `docs/adr/` folder the project has: the root one, plus every folder a `CONTEXT-MAP.md` lists.
+
+An ADR that the Vision covers stays: whether anything in it is still worth keeping is a person's call, and `/vision` asks them.
 
 Every change in this section keeps the project's own section layout (Context / Decision / Consequences, or whatever it already uses) — reshape what an ADR says, not how it's laid out.
 
@@ -178,7 +181,7 @@ Done when every rule is one line of at most 40 words or is in the report as over
 
 Keep the rules that steer agents in this repo free of repeats, dead paths, and contradictions. This pass runs after Standards health and before the Update every link pass, so that pass also fixes links to text this pass moved or merged; a path the Layout pass moved is fixed there and never counts as dead here.
 
-**Files.** Every `AGENTS.md` and `CLAUDE.md` at any depth, every `SKILL.md` and the files it links to, and every agent definition file (such as `.claude/agents/*.md` or a plugin's `agents/*.md`), skipping the folders the Layout pass skips. The host's global files are out. The Coding standards documents, found as Standards health finds them, and any ADR or `CONTEXT.md` a `SKILL.md` links to are read for comparison only: this pass never edits them. A checkout with no Steering files skips this pass; the report says so in one line.
+**Files.** Every `AGENTS.md` and `CLAUDE.md` at any depth, every `SKILL.md` and the files it links to, and every agent definition file (such as `.claude/agents/*.md` or a plugin's `agents/*.md`), skipping the folders the Layout pass skips. The host's global files are out. The Coding standards documents, found as Standards health finds them, and any ADR, `CONTEXT.md`, or `VISION.md` a `SKILL.md` links to are read for comparison only: this pass never edits them. A checkout with no Steering files skips this pass; the report says so in one line.
 
 **Rule.** A line or bullet that tells the agent what to do or not do. Fenced code and quoted samples hold no rules and no paths for this pass: it neither changes a path inside an example block nor names it in the report, not even as ignored.
 

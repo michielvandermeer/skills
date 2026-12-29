@@ -127,7 +127,7 @@ When the whole change belongs in another repository on your machine, the Spec's 
 
 To stop runs from pushing, add a line to your repo's `AGENTS.md` or `CLAUDE.md` saying implement runs do not push. Do this when a push to your branch deploys, or when you want to push yourself. If someone else pushed to your branch during the run, the run tells you, and the work waits on your machine for you to pull and push.
 
-Everything else stays in the repo, whichever Tracker you use: the Implementation steps of a run in progress, Prototypes, Attempt logs, ADRs, `CONTEXT.md`, and the files under `.agents/refs/`, Grilling profiles included. [ADR-0001](docs/adr/0001-each-repo-describes-its-tracker.md) records why.
+Everything else stays in the repo, whichever Tracker you use: the Implementation steps of a run in progress, Prototypes, Attempt logs, ADRs, `CONTEXT.md`, `VISION.md`, and the files under `.agents/refs/`. [ADR-0001](docs/adr/0001-each-repo-describes-its-tracker.md) records why.
 
 ## Teach the skills your rules
 
@@ -175,8 +175,8 @@ These skills pin the model and effort they run on, so parallel runs do not all i
 
 **Skills you type.** A pin applies when you type the skill. When another skill reads and follows it, the caller's model stays.
 
-- Opus at high: `/grill-with-docs`, `/brainstorm`, `/wayfinder`, `/maintenance-prune-agent-docs`.
-- Sonnet at high: `/triage`, `/implement`, `/maintenance-doctor`, `/explain`, `/setup`, `/maintenance-learn-habits`, `/maintenance-retro`, `/what-did-i-get-done`, `/hunt-codebase-improvements`, `/hunt-application-improvements`.
+- Opus at high: `/grill-with-docs`, `/brainstorm`, `/vision`, `/wayfinder`, `/maintenance-prune-agent-docs`.
+- Sonnet at high: `/triage`, `/implement`, `/maintenance-doctor`, `/explain`, `/setup`, `/maintenance-retro`, `/what-did-i-get-done`, `/hunt-codebase-improvements`, `/hunt-application-improvements`.
 
 **Sub-agents.**
 
@@ -196,10 +196,11 @@ Everything else runs on the setting of the skill that starts it: a Hillclimb's f
 | Skill | Description |
 |-------|-------------|
 | `brainstorm` | Explore a vague problem as very different Directions, side by side, and file the ones you keep as Issues. |
-| `grill-with-docs` | A relentless round-by-round interview that also produces ADRs and a glossary as you go. |
+| `grill-with-docs` | A relentless round-by-round interview that also produces ADRs and a glossary as you go, and keeps your project's Vision current once it has one. |
 | `prototype` | Build a throwaway prototype to answer a design question, then turn the answer into a Spec. |
 | `research` | Investigate a question against high-trust primary sources and capture findings as Markdown. |
 | `triage` | Sort incoming reports, or the Issues nobody has triaged yet, into Specs and parked Issues, one Issue per distinct problem, and close what won't be done. |
+| `vision` | Create or update your project's Vision, a short `VISION.md` that says what the project is for, who it is for, what it does not do, and which principles settle choices that keep coming back. It reads your repo and your past grilling sessions, proposes lines, and writes a line only after you say yes. Only you start it. |
 | `wayfinder` | Plan a huge chunk of work as a map — an Issue whose child tickets are decisions — and resolve them one at a time until its Specs can be written. |
 
 ### Build
@@ -224,7 +225,6 @@ Everything else runs on the setting of the skill that starts it: a Hillclimb's f
 | Skill | Description |
 |-------|-------------|
 | `maintenance-doctor` | Moves documents into the current project's canonical layout, turns old local Ideas, Specs, and Issues into Issues on the local Tracker, closes the ones already built, brings every ADR to state the decision in force, trims oversized Coding standards to one short line per rule, and cleans repeats, dead paths, and contradictions out of Steering files. Once `/setup` has run, it leaves Issues alone. |
-| `maintenance-learn-habits` | Learn how each person answers grilling questions into a profile per person in the repo, so later rounds recommend what you would likely pick and name what each teammate would likely pick. Type it to rebuild your profile from past sessions; no grilling session runs it for you. |
 | `maintenance-prune-agent-docs` | Find the agent-facing text in your repo that does not earn its place: delete lines that restate the code, turn rules into checks, then, after you approve the cost, build tasks you already shipped with and without the rest and delete the text that lost. Only you start it. |
 | `maintenance-retro` | Read a window of past sessions, apply high-priority changes this repository owns for lessons at least three sessions show, file the structural ones as Issues, and summarise the rest. Only you start it. |
 
@@ -249,7 +249,7 @@ Other skills read these as steps of their own. You cannot type them, and the age
 
 | Skill | Description |
 |-------|-------------|
-| `domain-modeling` | Build and sharpen a project's domain model. |
+| `domain-modeling` | Build and sharpen a project's domain model: its glossary, ADRs, and Vision. |
 | `grilling` | Grill the user relentlessly, round by round, about a plan or design. |
 | `technical-writing` | The house standard for every sentence a person reads: document type, sentence rules, and the AI tells to cut. |
 | `to-spec` | Turn the conversation into a Spec and write it to the Issue the session started from, or to a new Issue. `/triage`, `/grill-with-docs`, `/wayfinder`, and `/prototype` end with it. |

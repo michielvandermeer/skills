@@ -34,7 +34,7 @@ For each distinct problem, gather → verify → apply. When the seed is an exis
 
 ### Gather
 
-Read the seed text for this problem. If this updates an existing Issue, read it with its comments and ask only what is still open. Explore the codebase using the project's domain glossary, respecting ADRs in the area.
+Read the seed text for this problem. If this updates an existing Issue, read it with its comments and ask only what is still open. Explore the codebase using the project's domain glossary, respecting ADRs in the area and the Vision ([VISION-FORMAT.md](../domain-modeling/VISION-FORMAT.md) says which of its files to read). Triage never writes the Vision.
 
 Search for an existing implementation of the requested behaviour by domain concept (not just the request's wording). Record where you looked. Found → skip verify, apply **not filed**.
 

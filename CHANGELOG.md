@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29: A Vision replaces Grilling profiles
+Type `/vision` to write `VISION.md`, which says what a project is for and which principles settle recurring choices, so a grilling session states those answers with the line it used instead of asking, and writes no ADR for them. Grilling profiles, Habits, and `/maintenance-learn-habits` are gone, and your first `/vision` run in a repo offers each old profile's lines as candidates before it deletes the profiles. Before, a session kept asking choices that principles you had long settled already answered, and a Habit only changed which option was recommended.
+
 ## 2026-12-18: Grilling compares the Issue's fix
 When you grill an Issue that names a fix, round 1 now states the Issue's goal apart from the fix, shows the fix as the Issue's proposal, and later compares it with other ways to reach the goal, as a Question when you might pick another or as one Declaration when the proposal plainly wins. The session also names the belief its plan rests on most and checks it when a cheap check exists, and every bug session searches the Tracker and the git log for earlier failed fixes and questions their shared assumption. Before, the session took the Issue's fix as settled and refined it, so a weak guess written before anyone read the code reached the Spec unchallenged.
 
