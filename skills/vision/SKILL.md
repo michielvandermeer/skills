@@ -13,7 +13,7 @@ Create or update the project's Vision in grilling rounds, starting from what the
 
 Bring the checkout up to date first — pull, with submodules — so the lines you propose and the files you edit are current. The run pushes nothing.
 
-Read [`grilling/SKILL.md`](../grilling/SKILL.md), [`domain-modeling/SKILL.md`](../domain-modeling/SKILL.md), and [`technical-writing/SKILL.md`](../technical-writing/SKILL.md) and follow all three — none of them loads as a skill. The run writes no Spec and files no Issue, so grilling's endings under `## Done` do not apply: this run ends at [Finish](#finish).
+Read [`grilling/SKILL.md`](../grilling/SKILL.md), [`domain-modeling/SKILL.md`](../domain-modeling/SKILL.md), and [`technical-writing/SKILL.md`](../technical-writing/SKILL.md) and follow all three — none of them loads as a skill. The run writes no Spec and files no Issue. It gives no Read-back either, because by the end the person has approved every line and every deleted ADR, and nothing is pushed. So grilling's `## Done` does not apply: this run ends at [Finish](#finish).
 
 ## Read
 
@@ -47,21 +47,43 @@ Done when every session in the Window has who answered it and its records.
 
 Run every candidate through the three tests. Leave out one that a Vision line already states, such as a line agreed in a run that stopped early.
 
-With no Vision yet, draft the opening and the `**For**:` line from the README, and ask about each as a question.
+When the root `VISION.md` does not exist yet, or lacks its opening or its `**For**:` line, draft each missing one from the README. A context's file holds only what differs from the root file, so it gets either line only where the context's differs.
 
 Check each existing line against the same records. When answers keep going against a line, ask whether to change or drop it.
 
-Done when every candidate has passed or failed the tests, and every existing line has been checked.
+Each new line goes in the draft of its file. Three cases need a real decision from the person, so each is a separate question instead:
+
+- A new line whose evidence conflicts or is missing. The question names two features the line would decide.
+- The `**For**:` line, when the repo does not show whose needs come first.
+- A change, drop, or replacement of an existing line, because the person agreed to that line before.
+
+Fill a `VISION.md` to about ten entries at most (a guide, not an exact count), because a person judges each entry and every planning session reads the file. The entries under both headings count, those already there and those asked as separate questions included. The opening and the `**For**:` line do not. When more candidates pass, keep those that would settle the most future Questions. When the file is full and a candidate would settle more of them than an existing entry, ask whether it should replace that entry, and name the entry. A file that already holds more than ten keeps them.
+
+Done when every candidate is in a draft, in a separate question, or left out for a reason you can name, and every existing line has been checked.
 
 ## Rounds
 
-Ask about the candidates that pass, and about gaps and conflicts, in grilling rounds. Ask each proposed line as **Keep the Vision current** asks a new principle: its own question, naming two features the line would decide and, with a `CONTEXT-MAP.md`, the file it would go in. That section applies from round 1 here, with or without a `VISION.md`, because this skill creates the first one, when the first line is agreed.
+Ask in grilling rounds. **Keep the Vision current** asks each new principle as its own question. This skill instead shows the new lines of each `VISION.md` as one draft, apart from the separate questions above. The rest of that section applies from round 1 here, with or without a `VISION.md`, because this skill creates the first one, when the first line is agreed.
 
-In the same message as round 1, list the profile lines that failed the tests as declarations, each with the test it failed, so the person can object before the profile is deleted. An objection turns that line into a question.
+### The draft
 
-Once the lines are settled, list the ADRs whose decision the Vision covers and that hold nothing else worth keeping, such as a measured figure, a mechanism, or a rejected option someone may propose again. Ask which to delete, as a question, because silence would accept a declaration. Then give grilling's Read-back, naming every line added, changed, or dropped, and every ADR and profile to delete.
+Each draft is one Question, and round 1 puts the drafts before the separate questions. Its explainer says to answer with the exceptions, because every line left unnamed is then accepted. A draft names its file and shows the new lines as they will read there: the opening, the `**For**:` line, and the entries under the two headings of the Vision format. An entry is its bold rule and one sentence, nothing else: one recommendation line covers the whole draft, and the features of the first test stay unprinted. The entries have plain numbers that run on from one draft to the next, so "except 14" means one line. The numbers are for answering and stay out of the file. A file with nothing to draft, because it is full or no candidate passes, gets no draft.
 
-Done when the person has confirmed the Read-back.
+The reply accepts lines as follows:
+
+- A reply that names only exceptions, such as "yes, except 3 and 7", accepts every other line, the opening and the `**For**:` line included.
+- An entry named without new wording is dropped for this run.
+- The opening and the `**For**:` line are never dropped, because the file needs both. Ask a rejected one as its own question in the next round, and finish only once it is agreed. For a context's file, an answer that the root file's line holds there settles it.
+- A reworded line is saved in the person's words. It comes back in the next round only when its meaning is unclear.
+- A reply that does not respond to a draft accepts nothing from it, while its answers to separate questions still count. The next round shows that draft again, with the same numbers.
+
+### Profiles and ADRs
+
+In the same message as round 1, declare each profile rule that is not proposed, with the reason: the test it failed, the Vision line that already states it, or that it missed the limit. An objection turns that rule into a question. Also declare each Grilling profile the run deletes when it finishes. A round 1 that holds only these declarations still waits for the person's reply, so they can object first.
+
+Once the lines are settled, list the ADRs whose decision the Vision covers and that hold nothing else worth keeping, such as a measured figure, a mechanism, or a rejected option someone may propose again. When there is at least one, ask which to delete, as a question, because silence would accept a declaration.
+
+Done when the ADRs have been checked, no question is open, every draft shown has been answered, and a round 1 of declarations alone has had its reply.
 
 ## Finish
 

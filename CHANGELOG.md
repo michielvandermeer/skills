@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30: /vision takes one answer
+`/vision` now shows the proposed Vision as one numbered draft per `VISION.md`, about ten entries at most, and you answer with the exceptions, such as "yes, except 3 and 7"; a line gets its own question only when its evidence conflicts or is missing, or when it would change an existing line. Once nothing is open, the run commits without a final read-back. Before, every proposed line was its own question, and a first round could hold 22 questions and almost 2,000 words.
+
 ## 2026-12-29: A Vision replaces Grilling profiles
 Type `/vision` to write `VISION.md`, which says what a project is for and which principles settle recurring choices, so a grilling session states those answers with the line it used instead of asking, and writes no ADR for them. Grilling profiles, Habits, and `/maintenance-learn-habits` are gone, and your first `/vision` run in a repo offers each old profile's lines as candidates before it deletes the profiles. Before, a session kept asking choices that principles you had long settled already answered, and a Habit only changed which option was recommended.
 

@@ -200,7 +200,7 @@ Everything else runs on the setting of the skill that starts it: a Hillclimb's f
 | `prototype` | Build a throwaway prototype to answer a design question, then turn the answer into a Spec. |
 | `research` | Investigate a question against high-trust primary sources and capture findings as Markdown. |
 | `triage` | Sort incoming reports, or the Issues nobody has triaged yet, into Specs and parked Issues, one Issue per distinct problem, and close what won't be done. |
-| `vision` | Create or update your project's Vision, a short `VISION.md` that says what the project is for, who it is for, what it does not do, and which principles settle choices that keep coming back. It reads your repo and your past grilling sessions, proposes lines, and writes a line only after you say yes. Only you start it. |
+| `vision` | Create or update your project's Vision, a short `VISION.md` that says what the project is for, who it is for, what it does not do, and which principles settle choices that keep coming back. It reads your repo and your past grilling sessions, then shows new lines in a numbered draft. You answer a draft by naming the exceptions, and no line is written without your agreement. Only you start it. |
 | `wayfinder` | Plan a huge chunk of work as a map — an Issue whose child tickets are decisions — and resolve them one at a time until its Specs can be written. |
 
 ### Build

@@ -74,7 +74,7 @@ This applies only where a `VISION.md` exists, at the root or in a context. Only 
 
 Later sessions answer questions from the Vision, so it takes only what the user explicitly agreed to. Each case below is its own question at every altitude, never a declaration, because silence would accept a declaration:
 
-- **A new principle.** An answer shows a principle that passes the tests and that no line states yet. Ask "Should the Vision say this?", with the proposed line and two features it would decide.
+- **A new principle.** An answer shows a principle that passes the tests and that no line states yet. Ask "Should the Vision say this?", with the proposed line and two features it would decide. The one exception is a new line that `/vision` shows in a numbered draft: the draft is a question that needs an answer, so silence still accepts no line.
 - **An answer, or an objection to a declaration, that goes against a line.** Ask whether this is an exception or the line should change. An exception leaves the line as it is.
 
 In a repo with a `CONTEXT-MAP.md`, the question names the file the line is in or would go in. Add, change, or drop a line only after an explicit yes, and save the file before the next round goes out.
