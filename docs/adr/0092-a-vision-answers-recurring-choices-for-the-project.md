@@ -6,6 +6,8 @@ When a line clearly answers a question, grilling states the answer as a declarat
 
 A line enters the Vision only when it guides design choices, takes a side, and belongs to the project. [VISION-FORMAT.md](../../skills/domain-modeling/VISION-FORMAT.md) spells out the three tests. Grilling proposes a line as its own question when an answer shows one. `/vision`, which runs only when typed, creates or updates the document in a focused session, from the repo and from past grilling sessions.
 
+`/vision` shows its new lines as one numbered draft, and the person answers once, naming only the exceptions. That answer is still an explicit yes, given in round 1 and saved before round 2. A line gets its own question only when the evidence for it conflicts or is missing, or when it changes, drops, or replaces a line the person agreed to before. The skill fills a `VISION.md` to about ten entries at most, because each one is judged by a person and then read by every planning session.
+
 A decision that a reader could predict from the Vision gets no ADR. The Vision removes few existing ADRs: in a rough count, 4 of the 57 in this repo were really Vision lines, and most of the rest hold figures, mechanisms, or rejected options that a line cannot carry.
 
 ## Considered Options
@@ -15,7 +17,9 @@ A decision that a reader could predict from the Vision gets no ADR. The Vision r
 - **Holding every rule that guides a choice, coding rules included.** Rejected: it would repeat the Coding standards, and the two copies would drift apart.
 - **Letting a line only move the recommendation.** Rejected: the person would keep answering questions that a line they agreed to already settles.
 - **Writing a new line when a declaration meets no objection.** Rejected: a line someone skimmed past would then answer later questions for them.
-- **Collecting new lines for one yes at the end of a session.** Rejected: a session that stops early would lose them, and later rounds could not use them.
+- **`/vision` asking about each line as its own question.** Rejected. On 2026-12-29, four runs opened with 13, 14, 17, and 22 questions, and 63 of those 66 recommended a plain yes. In the first run to be answered, 11 of the 14 answers were a plain yes. Two of the other three were on questions where the session had already said the repo was unclear, and those stay separate questions.
+- **`/vision` ending with a Read-back to confirm.** Rejected: by then the person has approved every line and every deleted ADR, and the commit is not pushed.
+- **Collecting new lines for one yes at the end of a grilling session.** Rejected: a session that stops early would lose them, and later rounds could not use them.
 - **One file at the root of a multi-context repo.** Rejected: every session would read every product's lines. In a draft of twelve statements for mvdmio-suite, nine held for the whole suite and three for one product, so the root file holds what is true everywhere and a context adds its own.
 - **`/vision` reading only the repo.** Rejected: once the profiles are gone, past grilling sessions are where a person's unwritten principles show.
 - **`/maintenance-doctor` deleting ADRs the Vision covers.** Rejected: it never asks, and whether anything in an ADR is still worth keeping is a person's call.
