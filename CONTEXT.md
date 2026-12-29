@@ -58,6 +58,10 @@ _Avoid_: PRD, plan, design doc
 A decision in force and the reason it holds, at `docs/adr/<NNNN>-<slug>.md`, stated as things stand today. It carries no history: how the decision got here lives in git. An option once chosen and later dropped appears only as a rejected option with its reason, and only when someone might propose it again.
 _Avoid_: decision log, superseded ADR, partially superseded ADR
 
+**Vision**:
+What a project is for, who it is for, what it deliberately does not do, and the standing principles that settle choices that keep coming back, at `VISION.md`. In a multi-context repo the root file holds what is true everywhere, and a context with something of its own to say has a second one beside its `CONTEXT.md`. It speaks for the project, not for one person, and holds only lines the user explicitly agreed to. One decision with its reason is an **ADR**, a rule on how code is written belongs to the **Coding standards**, and planned work is an **Issue**.
+_Avoid_: requirements, direction, roadmap, north star, product principles
+
 **Chain**:
 The set of ADRs that record one decision at different points in time — an older ADR marked superseded or partly superseded, or replaced in part by a newer ADR's body, together with the ADRs that replaced it. What a **Fold** merges.
 _Avoid_: ADR history, supersession chain, lineage
